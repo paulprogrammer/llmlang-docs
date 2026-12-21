@@ -1,0 +1,56 @@
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# llmlang build artifacts
+*.ll
+*.o
+*.s
+*.out
+*_bin
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+coverage.out
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+dist/
+
+# C# / .NET
+bin/
+obj/
+*.user
+*.suo
+
+# Java
+target/
+build/
+.gradle/
+*.class
+*.jar
+*.war
+*.ear
