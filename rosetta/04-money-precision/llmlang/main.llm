@@ -1,0 +1,35 @@
+// 04-money-precision in llmlang: built-in 4-decimal fixed-point `money` type.
+// Note: mixing IEEE 754 f64 with money fails at compile time (E024).
+I io stdout
+
+: invoice_total:money
+    L fee %+ %0.10 %0.20
+    L item %19.90
+    L tax %* $ item %0.0850
+    %+ $ fee %+ $ item $ tax
+
+: credit_loop:money bal:money i:int n:int
+    ? lt $ i $ n
+        @3 credit_loop %+ $ bal @0 invoice_total + $ i 1 $ n
+        $ bal
+
+: debit_loop:money bal:money i:int n:int
+    ? lt $ i $ n
+        @3 debit_loop %- $ bal @0 invoice_total + $ i 1 $ n
+        $ bal
+
+: bool_str:str b:bool
+    ? $ b
+        "true"
+        "false"
+
+: main:int
+    L fee %+ %0.10 %0.20
+    L fee_ok = $ fee %0.30
+    L after_credits @3 credit_loop %0.00 0 10000
+    L credits_ok = $ after_credits %218915.00
+    L after_debits @3 debit_loop $ after_credits 0 10000
+    L zero_ok = $ after_debits %0.00
+
+    . ) @0 stdout sc "safe:   fee_exact=" sc @1 bool_str $ fee_ok sc " credits=" sc %str $ after_credits sc " credits_exact=" sc @1 bool_str $ credits_ok sc " balance=" sc %str $ after_debits sc " zero_exact=" sc @1 bool_str $ zero_ok "\n"
+    0

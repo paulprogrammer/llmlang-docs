@@ -1,0 +1,14 @@
+orders_by_status:
+  flagged=456
+  settled=8544
+region_summary:
+  ap-south count=2371 net=22326907 fee=634056
+  eu-west count=1897 net=17825370 fee=506121
+  us-east count=1902 net=17952645 fee=509881
+  us-west count=2374 net=22418150 fee=636165
+top_accounts:
+  account=143 balance=637073
+  account=167 balance=633331
+  account=158 balance=630338
+  account=197 balance=630332
+  account=137 balance=625816

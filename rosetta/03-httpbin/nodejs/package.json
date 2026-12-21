@@ -1,0 +1,10 @@
+{
+  "name": "rosetta-httpbin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "server": "node server.js",
+    "client": "node client.js"
+  }
+}

@@ -1,0 +1,193 @@
+// 03-httpbin client in llmlang
+I io stdout
+I io stderr
+I http fetch
+I json parse
+I json get_str
+I json get_int
+
+: resolve_base:str
+    L u env "BASE_URL"
+    . ? = $ u 0
+        R "http://127.0.0.1:8080"
+        0
+    . ? = sl $ u 0
+        R "http://127.0.0.1:8080"
+        0
+    > u
+
+: fail_msg:int msg:str
+    . ) @0 stderr sc "FAIL: " sc $ msg "\n"
+    1
+
+: status_of:str res:str
+    sp $ res "\n" 0
+
+: body_of:str res:str
+    L nl sf $ res "\n"
+    ? lt $ nl 0
+        ""
+        ss $ res + $ nl 1 - sl $ res + $ nl 1
+
+: check_livez:int base:str
+    L res @4 fetch "GET" sc $ base "/livez" "" ""
+    . ? = = @1 status_of $ res "200" 0
+        R @1 fail_msg "GET /livez status"
+        0
+    L j @1 parse @1 body_of $ res
+    ? = @2 get_str $ j "status" "live"
+        0
+        @1 fail_msg "GET /livez body"
+
+: check_readyz:int base:str
+    L res @4 fetch "GET" sc $ base "/readyz" "" ""
+    . ? = = @1 status_of $ res "200" 0
+        R @1 fail_msg "GET /readyz status"
+        0
+    L j @1 parse @1 body_of $ res
+    ? = @2 get_str $ j "status" "ready"
+        0
+        @1 fail_msg "GET /readyz body"
+
+: check_get:int base:str
+    L res @4 fetch "GET" sc $ base "/get" "X-Test-Header: rosetta-ok" ""
+    . ? = = @1 status_of $ res "200" 0
+        R @1 fail_msg "GET /get status"
+        0
+    L j @1 parse @1 body_of $ res
+    . ? = = @2 get_str $ j "method" "GET" 0
+        R @1 fail_msg "GET /get method"
+        0
+    . ? = = @2 get_str $ j "path" "/get" 0
+        R @1 fail_msg "GET /get path"
+        0
+    ? = @2 get_str $ j "header" "rosetta-ok"
+        0
+        @1 fail_msg "GET /get header"
+
+: check_post:int base:str
+    L res @4 fetch "POST" sc $ base "/post" "Content-Type: text/plain" "hello-httpbin"
+    . ? = = @1 status_of $ res "200" 0
+        R @1 fail_msg "POST /post status"
+        0
+    L j @1 parse @1 body_of $ res
+    . ? = = @2 get_str $ j "method" "POST" 0
+        R @1 fail_msg "POST /post method"
+        0
+    . ? = = @2 get_str $ j "data" "hello-httpbin" 0
+        R @1 fail_msg "POST /post data"
+        0
+    ? = @2 get_int $ j "length" 13
+        0
+        @1 fail_msg "POST /post length"
+
+: check_put:int base:str
+    L res @4 fetch "PUT" sc $ base "/put" "Content-Type: text/plain" "updated-payload"
+    . ? = = @1 status_of $ res "200" 0
+        R @1 fail_msg "PUT /put status"
+        0
+    L j @1 parse @1 body_of $ res
+    . ? = = @2 get_str $ j "method" "PUT" 0
+        R @1 fail_msg "PUT /put method"
+        0
+    . ? = = @2 get_str $ j "data" "updated-payload" 0
+        R @1 fail_msg "PUT /put data"
+        0
+    ? = @2 get_int $ j "length" 15
+        0
+        @1 fail_msg "PUT /put length"
+
+: check_delete:int base:str
+    L res @4 fetch "DELETE" sc $ base "/delete" "" ""
+    . ? = = @1 status_of $ res "200" 0
+        R @1 fail_msg "DELETE /delete status"
+        0
+    L j @1 parse @1 body_of $ res
+    . ? = = @2 get_str $ j "method" "DELETE" 0
+        R @1 fail_msg "DELETE /delete method"
+        0
+    ? = @2 get_str $ j "path" "/delete"
+        0
+        @1 fail_msg "DELETE /delete path"
+
+: check_status_201:int base:str
+    L res @4 fetch "GET" sc $ base "/status/201" "" ""
+    . ? = = @1 status_of $ res "201" 0
+        R @1 fail_msg "GET /status/201 status"
+        0
+    L j @1 parse @1 body_of $ res
+    ? = @2 get_int $ j "status" 201
+        0
+        @1 fail_msg "GET /status/201 body"
+
+: check_status_418:int base:str
+    L res @4 fetch "GET" sc $ base "/status/418" "" ""
+    . ? = = @1 status_of $ res "418" 0
+        R @1 fail_msg "GET /status/418 status"
+        0
+    L j @1 parse @1 body_of $ res
+    ? = @2 get_int $ j "status" 418
+        0
+        @1 fail_msg "GET /status/418 body"
+
+: check_headers:int base:str
+    L res @4 fetch "GET" sc $ base "/headers" "Authorization: Bearer tok-42\nX-Custom: val-99" ""
+    . ? = = @1 status_of $ res "200" 0
+        R @1 fail_msg "GET /headers status"
+        0
+    L j @1 parse @1 body_of $ res
+    . ? = = @2 get_str $ j "authorization" "Bearer tok-42" 0
+        R @1 fail_msg "GET /headers authorization"
+        0
+    ? = @2 get_str $ j "x_custom" "val-99"
+        0
+        @1 fail_msg "GET /headers x_custom"
+
+: check_base64:int base:str
+    L res @4 fetch "GET" sc $ base "/base64/SGVsbG8gaHR0cGJpbg==" "" ""
+    . ? = = @1 status_of $ res "200" 0
+        R @1 fail_msg "GET /base64 status"
+        0
+    ? = @1 body_of $ res "Hello httpbin"
+        0
+        @1 fail_msg "GET /base64 body"
+
+: check_anything:int base:str
+    L res @4 fetch "GET" sc $ base "/anything/item-7" "X-Trace: tr-123" ""
+    . ? = = @1 status_of $ res "200" 0
+        R @1 fail_msg "GET /anything status"
+        0
+    L j @1 parse @1 body_of $ res
+    . ? = = @2 get_str $ j "id" "item-7" 0
+        R @1 fail_msg "GET /anything id"
+        0
+    ? = @2 get_str $ j "x_trace" "tr-123"
+        0
+        @1 fail_msg "GET /anything x_trace"
+
+: check_404:int base:str
+    L res @4 fetch "GET" sc $ base "/no-such-route" "" ""
+    . ? = = @1 status_of $ res "404" 0
+        R @1 fail_msg "GET /no-such-route status"
+        0
+    L j @1 parse @1 body_of $ res
+    ? = @2 get_str $ j "error" "not_found"
+        0
+        @1 fail_msg "GET /no-such-route body"
+
+: main:int
+    L base @0 resolve_base
+    . ? gt @1 check_livez $ base 0 R 1 0
+    . ? gt @1 check_readyz $ base 0 R 1 0
+    . ? gt @1 check_get $ base 0 R 1 0
+    . ? gt @1 check_post $ base 0 R 1 0
+    . ? gt @1 check_put $ base 0 R 1 0
+    . ? gt @1 check_delete $ base 0 R 1 0
+    . ? gt @1 check_status_201 $ base 0 R 1 0
+    . ? gt @1 check_status_418 $ base 0 R 1 0
+    . ? gt @1 check_headers $ base 0 R 1 0
+    . ? gt @1 check_base64 $ base 0 R 1 0
+    . ? gt @1 check_anything $ base 0 R 1 0
+    . ? gt @1 check_404 $ base 0 R 1 0
+    . ) @0 stdout "OK 12/12\n"
+    0

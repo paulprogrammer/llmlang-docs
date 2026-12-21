@@ -1,0 +1,195 @@
+// 05-order-fsm in llmlang: 10,000-row SoA Order Fulfillment & Payment FSM
+// (120,000 event dispatches with guards, retries, and ledger side effects).
+I io stdout
+
+# OrderFsm id:int state:int amount_cents:int risk_score:int retries:int transitions:int ignored:int ledger_cents:int
+# Totals s0:int s1:int s2:int s3:int s4:int s5:int s6:int s7:int s8:int transitions:int ignored:int retries:int ledger_cents:int
+
+: mod:int a:int b:int
+    - $ a * / $ a $ b $ b
+
+: init_orders:int o:OrderFsm i:int n:int
+    ? lt $ i $ n
+        . S $ o id $ i + $ i 1
+        . S $ o state $ i 0
+        . S $ o amount_cents $ i + 1000 @2 mod + * $ i 173 41 14000
+        . S $ o risk_score $ i @2 mod + * $ i 37 13 100
+        . S $ o retries $ i 0
+        . S $ o transitions $ i 0
+        . S $ o ignored $ i 0
+        . S $ o ledger_cents $ i 0
+        @3 init_orders $ o + $ i 1 $ n
+        0
+
+: inc_trans:int o:OrderFsm i:int
+    S $ o transitions $ i + G $ o transitions $ i 1
+
+: inc_ign:int o:OrderFsm i:int
+    S $ o ignored $ i + G $ o ignored $ i 1
+
+: step_new:int o:OrderFsm i:int ev:int
+    . ? = $ ev 0
+        . ? lt G $ o risk_score $ i 85
+            S $ o state $ i 1
+            S $ o state $ i 7
+        R @2 inc_trans $ o $ i
+        0
+    . ? = $ ev 6
+        . S $ o state $ i 6
+        R @2 inc_trans $ o $ i
+        0
+    @2 inc_ign $ o $ i
+
+: step_validated:int o:OrderFsm i:int ev:int
+    . ? = $ ev 1
+        . S $ o state $ i 2
+        . S $ o ledger_cents $ i + G $ o ledger_cents $ i G $ o amount_cents $ i
+        R @2 inc_trans $ o $ i
+        0
+    . ? = $ ev 2
+        L r + G $ o retries $ i 1
+        . S $ o retries $ i $ r
+        . ? lt $ r 3
+            0
+            S $ o state $ i 7
+        R @2 inc_trans $ o $ i
+        0
+    . ? = $ ev 6
+        . S $ o state $ i 6
+        R @2 inc_trans $ o $ i
+        0
+    @2 inc_ign $ o $ i
+
+: step_authorized:int o:OrderFsm i:int ev:int
+    . ? = $ ev 3
+        . ? & = lt G $ o amount_cents $ i 12000 0 = lt G $ o risk_score $ i 60 0
+            . S $ o state $ i 6
+            S $ o ledger_cents $ i - G $ o ledger_cents $ i G $ o amount_cents $ i
+            S $ o state $ i 3
+        R @2 inc_trans $ o $ i
+        0
+    . ? = $ ev 6
+        . S $ o state $ i 6
+        . S $ o ledger_cents $ i - G $ o ledger_cents $ i G $ o amount_cents $ i
+        R @2 inc_trans $ o $ i
+        0
+    @2 inc_ign $ o $ i
+
+: step_packed:int o:OrderFsm i:int ev:int
+    . ? = $ ev 4
+        . S $ o state $ i 4
+        R @2 inc_trans $ o $ i
+        0
+    . ? = $ ev 6
+        . S $ o state $ i 6
+        . S $ o ledger_cents $ i - G $ o ledger_cents $ i G $ o amount_cents $ i
+        R @2 inc_trans $ o $ i
+        0
+    @2 inc_ign $ o $ i
+
+: step_shipped:int o:OrderFsm i:int ev:int
+    . ? = $ ev 5
+        . S $ o state $ i 5
+        R @2 inc_trans $ o $ i
+        0
+    . ? = $ ev 7
+        . S $ o state $ i 8
+        . S $ o ledger_cents $ i - G $ o ledger_cents $ i G $ o amount_cents $ i
+        R @2 inc_trans $ o $ i
+        0
+    @2 inc_ign $ o $ i
+
+: step_settled:int o:OrderFsm i:int ev:int
+    . ? = $ ev 7
+        ? lt G $ o amount_cents $ i 5001
+            . S $ o state $ i 8
+            . S $ o ledger_cents $ i - G $ o ledger_cents $ i G $ o amount_cents $ i
+            R @2 inc_trans $ o $ i
+            R @2 inc_ign $ o $ i
+        0
+    @2 inc_ign $ o $ i
+
+: dispatch:int o:OrderFsm i:int ev:int
+    match G $ o state $ i 6
+        0 @3 step_new $ o $ i $ ev
+        1 @3 step_validated $ o $ i $ ev
+        2 @3 step_authorized $ o $ i $ ev
+        3 @3 step_packed $ o $ i $ ev
+        4 @3 step_shipped $ o $ i $ ev
+        5 @3 step_settled $ o $ i $ ev
+        @2 inc_ign $ o $ i
+
+: event_for:int i:int k:int
+    match $ k 12
+        0 ? = @2 mod $ i 19 0 6 0
+        1 ? = @2 mod $ i 5 0 2 1
+        2 ? = @2 mod $ i 10 0 2 1
+        3 ? = @2 mod $ i 15 0 2 3
+        4 3
+        5 ? = @2 mod $ i 11 0 6 4
+        6 4
+        7 ? = @2 mod $ i 7 0 7 5
+        8 5
+        9 ? = @2 mod $ i 13 0 7 0
+        10 1
+        11 ? = @2 mod $ i 17 0 6 5
+        0
+
+: run_events:int o:OrderFsm i:int k:int
+    ? lt $ k 12
+        . @3 dispatch $ o $ i @2 event_for $ i $ k
+        @3 run_events $ o $ i + $ k 1
+        0
+
+: run_all:int o:OrderFsm i:int n:int
+    ? lt $ i $ n
+        . @3 run_events $ o $ i 0
+        @3 run_all $ o + $ i 1 $ n
+        0
+
+: bump_state:int t:Totals st:int
+    match $ st 9
+        0 S $ t s0 0 + G $ t s0 0 1
+        1 S $ t s1 0 + G $ t s1 0 1
+        2 S $ t s2 0 + G $ t s2 0 1
+        3 S $ t s3 0 + G $ t s3 0 1
+        4 S $ t s4 0 + G $ t s4 0 1
+        5 S $ t s5 0 + G $ t s5 0 1
+        6 S $ t s6 0 + G $ t s6 0 1
+        7 S $ t s7 0 + G $ t s7 0 1
+        8 S $ t s8 0 + G $ t s8 0 1
+        0
+
+: tally_loop:int o:OrderFsm t:Totals i:int n:int
+    ? lt $ i $ n
+        . @2 bump_state $ t G $ o state $ i
+        . S $ t transitions 0 + G $ t transitions 0 G $ o transitions $ i
+        . S $ t ignored 0 + G $ t ignored 0 G $ o ignored $ i
+        . S $ t retries 0 + G $ t retries 0 G $ o retries $ i
+        . S $ t ledger_cents 0 + G $ t ledger_cents 0 G $ o ledger_cents $ i
+        @4 tally_loop $ o $ t + $ i 1 $ n
+        0
+
+: main:int
+    L n 10000
+    L orders N OrderFsm $ n
+    . @3 init_orders $ orders 0 $ n
+    . @3 run_all $ orders 0 $ n
+    L t N Totals 1
+    . S $ t s0 0 0
+    . S $ t s1 0 0
+    . S $ t s2 0 0
+    . S $ t s3 0 0
+    . S $ t s4 0 0
+    . S $ t s5 0 0
+    . S $ t s6 0 0
+    . S $ t s7 0 0
+    . S $ t s8 0 0
+    . S $ t transitions 0 0
+    . S $ t ignored 0 0
+    . S $ t retries 0 0
+    . S $ t ledger_cents 0 0
+    . @4 tally_loop $ orders $ t 0 $ n
+    . ) @0 stdout sc "states: NEW=" sc str G $ t s0 0 sc " VALIDATED=" sc str G $ t s1 0 sc " AUTHORIZED=" sc str G $ t s2 0 sc " PACKED=" sc str G $ t s3 0 sc " SHIPPED=" sc str G $ t s4 0 sc " SETTLED=" sc str G $ t s5 0 sc " CANCELLED=" sc str G $ t s6 0 sc " FAILED=" sc str G $ t s7 0 sc " REFUNDED=" sc str G $ t s8 0 "\n"
+    . ) @0 stdout sc "totals: transitions=" sc str G $ t transitions 0 sc " ignored=" sc str G $ t ignored 0 sc " retries=" sc str G $ t retries 0 sc " ledger_cents=" sc str G $ t ledger_cents 0 "\n"
+    0

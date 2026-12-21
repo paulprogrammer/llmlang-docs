@@ -1,0 +1,34 @@
+// 06-parallel-shards in llmlang: 8 concurrent shards x 100,000 iterations = 800,000 items.
+// Uses explicit structured concurrency (`fan`) with bounded worker pool and ordered reduction.
+I io stdout
+
+: mod:int a:int b:int
+    - $ a * / $ a $ b $ b
+
+: tx_net:int tx:int
+    L base + 100 @2 mod + * $ tx 73 19 9900
+    L risk @2 mod + * $ tx 31 7 100
+    L disc match @2 mod $ tx 3 2
+        0 / * $ base 10 100
+        1 / * $ base 5 100
+        0
+    L discounted - $ base $ disc
+    ? lt $ risk 50
+        - $ discounted 2
+        ? lt $ risk 80
+            - $ discounted + / * $ discounted 2 100 5
+            - $ discounted + / * $ discounted 4 100 15
+
+: shard_loop:int base_tx:int i:int n:int acc:int
+    ? lt $ i $ n
+        @4 shard_loop $ base_tx + $ i 1 $ n + $ acc @1 tx_net + $ base_tx $ i
+        $ acc
+
+: run_shard:int s:int
+    @4 shard_loop * $ s 100000 0 100000 0
+
+: main:int
+    // Explicit bounded 8-worker fan-out with deterministic ordered reduction (zero mutexes).
+    L total fan 8 8 s @1 run_shard $ s acc val 0 + $ acc $ val
+    . ) @0 stdout sc "shards=8 items=800000 total_net=" sc str $ total "\n"
+    0

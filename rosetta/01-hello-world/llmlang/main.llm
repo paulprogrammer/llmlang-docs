@@ -1,0 +1,5 @@
+I io stdout
+
+: main:int
+    . ) @0 stdout "Hello, world!\n"
+    0

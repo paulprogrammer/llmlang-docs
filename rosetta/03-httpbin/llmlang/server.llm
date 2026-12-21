@@ -1,0 +1,151 @@
+// 03-httpbin server in llmlang
+I http reply
+I http body
+I bytes to_str
+I bytes from_b64
+I bytes len
+I num int
+I err code
+
+# LiveResp status:str
+# GetResp method:str path:str header:str
+# BodyResp method:str path:str data:str length:int
+# DeleteResp method:str path:str
+# StatusResp status:int
+# HeadersResp authorization:str x_custom:str
+# AnythingResp method:str id:str x_trace:str
+# ErrResp error:str
+
+: safe_str:str s:str
+    . ? = $ s 0
+        R ""
+        0
+    > s
+
+: h_livez:int req:handle
+    L r N LiveResp 1
+    . S $ r status 0 "live"
+    L j jpo $ r 0
+    @4 reply > req 200 "Content-Type: application/json" > j
+
+: h_readyz:int req:handle
+    L r N LiveResp 1
+    . S $ r status 0 "ready"
+    L j jpo $ r 0
+    @4 reply > req 200 "Content-Type: application/json" > j
+
+: h_get:int req:handle
+    L h @1 safe_str hdr $ req "X-Test-Header"
+    L r N GetResp 1
+    . S $ r method 0 "GET"
+    . S $ r path 0 "/get"
+    . S $ r header 0 > h
+    L j jpo $ r 0
+    @4 reply > req 200 "Content-Type: application/json" > j
+
+: h_post:int req:handle
+    L raw @1 body $ req
+    L blen @1 len $ raw
+    L text @1 to_str > raw
+    L r N BodyResp 1
+    . S $ r method 0 "POST"
+    . S $ r path 0 "/post"
+    . S $ r data 0 > text
+    . S $ r length 0 $ blen
+    L j jpo $ r 0
+    @4 reply > req 200 "Content-Type: application/json" > j
+
+: h_put:int req:handle
+    L raw @1 body $ req
+    L blen @1 len $ raw
+    L text @1 to_str > raw
+    L r N BodyResp 1
+    . S $ r method 0 "PUT"
+    . S $ r path 0 "/put"
+    . S $ r data 0 > text
+    . S $ r length 0 $ blen
+    L j jpo $ r 0
+    @4 reply > req 200 "Content-Type: application/json" > j
+
+: h_delete:int req:handle
+    L r N DeleteResp 1
+    . S $ r method 0 "DELETE"
+    . S $ r path 0 "/delete"
+    L j jpo $ r 0
+    @4 reply > req 200 "Content-Type: application/json" > j
+
+: h_status:int req:handle code_str:str
+    L c @1 int $ code_str
+    L ec @0 code
+    . ? gt $ ec 0
+        R @4 reply > req 400 "Content-Type: application/json" "{\"status\":400}"
+        0
+    . ? lt $ c 200
+        R @4 reply > req 400 "Content-Type: application/json" "{\"status\":400}"
+        0
+    . ? gt $ c 599
+        R @4 reply > req 400 "Content-Type: application/json" "{\"status\":400}"
+        0
+    L r N StatusResp 1
+    . S $ r status 0 $ c
+    L j jpo $ r 0
+    @4 reply > req $ c "Content-Type: application/json" > j
+
+: h_headers:int req:handle
+    L auth @1 safe_str hdr $ req "Authorization"
+    L custom @1 safe_str hdr $ req "X-Custom"
+    L r N HeadersResp 1
+    . S $ r authorization 0 > auth
+    . S $ r x_custom 0 > custom
+    L j jpo $ r 0
+    @4 reply > req 200 "Content-Type: application/json" > j
+
+: h_base64:int req:handle encoded:str
+    L dec_bytes @1 from_b64 $ encoded
+    L ec @0 code
+    . ? gt $ ec 0
+        R @4 reply > req 400 "Content-Type: text/plain" "invalid base64"
+        0
+    L out @1 to_str > dec_bytes
+    @4 reply > req 200 "Content-Type: text/plain" > out
+
+: h_anything:int req:handle id:str
+    L trace @1 safe_str hdr $ req "X-Trace"
+    L r N AnythingResp 1
+    . S $ r method 0 "GET"
+    . S $ r id 0 > id
+    . S $ r x_trace 0 > trace
+    L j jpo $ r 0
+    @4 reply > req 200 "Content-Type: application/json" > j
+
+: h_404:int req:handle
+    L r N ErrResp 1
+    . S $ r error 0 "not_found"
+    L j jpo $ r 0
+    @4 reply > req 404 "Content-Type: application/json" > j
+
+: resolve_port:str
+    L p env "PORT"
+    . ? = $ p 0
+        R "8080"
+        0
+    . ? = sl $ p 0
+        R "8080"
+        0
+    > p
+
+: main:int
+    L port @0 resolve_port
+    rt > port 10
+        "GET" "/livez" h_livez
+        "GET" "/readyz" h_readyz
+        "GET" "/get" h_get
+        "POST" "/post" h_post
+        "PUT" "/put" h_put
+        "DELETE" "/delete" h_delete
+        "GET" "/status/:code" h_status
+        "GET" "/headers" h_headers
+        "GET" "/base64/:value" h_base64
+        "GET" "/anything/:id" h_anything
+        h_404
+    0
