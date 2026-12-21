@@ -1,0 +1,5 @@
+// Factorial Recursive
+// Uses: Branching Recursion Move Borrow
+// Logic: fact n
+
+: fact:int n:int ? ^0 * $ ^0 @ fact - > ^0 1 > ^0

@@ -1,0 +1,10 @@
+// greet.llm
+// Simple stdio interaction
+I io stdin
+I io stdout
+
+: main:int
+    . ) @0 stdout "Enter your name: "
+    L name ( @0 stdin
+    . ) @0 stdout sc "Hello, " sc > name "`\n"
+    0

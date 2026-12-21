@@ -1,0 +1,14 @@
+// Expansion Polymorphism
+// Uses: Expansion (`), Structural Duck Typing
+
+// Define two different shapes with an 'x' field
+# Point x:int y:int
+# Player id:int x:int health:int
+
+// Generic function using expansion (`): monomorphized at call sites
+: get_x:int obj:Point`
+    G $ ` obj x 0
+
+// Test calls (handled by compiler monomorphization)
+// @ get_x N Point 1
+// @ get_x N Player 1

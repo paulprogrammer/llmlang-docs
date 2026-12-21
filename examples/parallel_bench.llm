@@ -1,0 +1,15 @@
+// parallel_bench.llm
+// Demonstrates explicit structured concurrency via `par` (bounded fan-out/fan-in).
+
+I io stdout
+
+: heavy_math:int n:int
+    + + + + + + + + + + ^0 ^0 ^0 ^0 ^0 ^0 ^0 ^0 ^0 ^0 ^0
+
+: main:int
+    L result par 2 2
+        a @1 heavy_math 100
+        b @1 heavy_math 200
+        + $ a $ b
+    . ) @0 stdout sc "Result: " sc str > result "\n"
+    0
