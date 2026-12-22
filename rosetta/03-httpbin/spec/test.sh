@@ -36,13 +36,17 @@ if [ "${#PAIRS[@]}" -eq 0 ]; then
     done
 fi
 
-now_ms() {
-    local ts
-    ts="$(date +%s%3N 2>/dev/null || true)"
-    case "$ts" in
-        *[!0-9]*|"") python3 -c 'import time; print(time.time_ns() // 1_000_000)' ;;
-        *) printf "%s" "$ts" ;;
-    esac
+TIME_CMD="$SCRIPT_DIR/../../lib/time_cmd.py"
+
+time_exec() {
+    local out_f="$1" err_f="$2" ms_f="$3"
+    shift 3
+    python3 "$TIME_CMD" "$out_f" "$err_f" "$ms_f" "$@"
+}
+
+time_exec_sh() {
+    local out_f="$1" err_f="$2" ms_f="$3" cmd="$4"
+    python3 "$TIME_CMD" --sh "$out_f" "$err_f" "$ms_f" "$cmd"
 }
 
 fmt_ms() {
@@ -200,13 +204,10 @@ build_lang() {
     case "$lang" in
         llmlang)
             command -v llm-clang >/dev/null 2>&1 || { echo "llm-clang not found on PATH" >"$build_log"; return 1; }
-            t0="$(now_ms)"
-            if ! llm-clang "$SERVICE_DIR/llmlang/server.llm" -o "$WORK_DIR/llmlang_server" >"$build_log" 2>&1 || \
-               ! llm-clang "$SERVICE_DIR/llmlang/client.llm" -o "$WORK_DIR/llmlang_client" >>"$build_log" 2>&1; then
+            if ! time_exec_sh "$build_log" "$build_log" "$WORK_DIR/build.ms" "llm-clang \"$SERVICE_DIR/llmlang/server.llm\" -o \"$WORK_DIR/llmlang_server\" && llm-clang \"$SERVICE_DIR/llmlang/client.llm\" -o \"$WORK_DIR/llmlang_client\""; then
                 return 1
             fi
-            t1="$(now_ms)"
-            BUILD_MS[$lang]=$((t1 - t0))
+            BUILD_MS[$lang]="$(cat "$WORK_DIR/build.ms")"
             local s_bytes c_bytes
             s_bytes="$(exe_with_non_os_libs_bytes "$WORK_DIR/llmlang_server")"
             c_bytes="$(exe_with_non_os_libs_bytes "$WORK_DIR/llmlang_client")"
@@ -215,12 +216,10 @@ build_lang() {
             ;;
         go)
             command -v go >/dev/null 2>&1 || { echo "go not found on PATH" >"$build_log"; return 1; }
-            t0="$(now_ms)"
-            if ! (cd "$SERVICE_DIR/go" && go build -o "$WORK_DIR/go_server" ./cmd/server && go build -o "$WORK_DIR/go_client" ./cmd/client) >"$build_log" 2>&1; then
+            if ! time_exec_sh "$build_log" "$build_log" "$WORK_DIR/build.ms" "(cd \"$SERVICE_DIR/go\" && go build -o \"$WORK_DIR/go_server\" ./cmd/server && go build -o \"$WORK_DIR/go_client\" ./cmd/client)"; then
                 return 1
             fi
-            t1="$(now_ms)"
-            BUILD_MS[$lang]=$((t1 - t0))
+            BUILD_MS[$lang]="$(cat "$WORK_DIR/build.ms")"
             local s_bytes c_bytes
             s_bytes="$(exe_with_non_os_libs_bytes "$WORK_DIR/go_server")"
             c_bytes="$(exe_with_non_os_libs_bytes "$WORK_DIR/go_client")"
@@ -247,14 +246,11 @@ build_lang() {
             ;;
         csharp)
             command -v dotnet >/dev/null 2>&1 || { echo "dotnet not found on PATH" >"$build_log"; return 1; }
-            t0="$(now_ms)"
             cp -r "$SERVICE_DIR/csharp" "$WORK_DIR/cs_src"
-            if ! dotnet build "$WORK_DIR/cs_src/Server/Server.csproj" -c Release -o "$WORK_DIR/cs_server" --nologo -v quiet >"$build_log" 2>&1 || \
-               ! dotnet build "$WORK_DIR/cs_src/Client/Client.csproj" -c Release -o "$WORK_DIR/cs_client" --nologo -v quiet >>"$build_log" 2>&1; then
+            if ! time_exec_sh "$build_log" "$build_log" "$WORK_DIR/build.ms" "dotnet build \"$WORK_DIR/cs_src/Server/Server.csproj\" -c Release -o \"$WORK_DIR/cs_server\" --nologo -v quiet && dotnet build \"$WORK_DIR/cs_src/Client/Client.csproj\" -c Release -o \"$WORK_DIR/cs_client\" --nologo -v quiet"; then
                 return 1
             fi
-            t1="$(now_ms)"
-            BUILD_MS[$lang]=$((t1 - t0))
+            BUILD_MS[$lang]="$(cat "$WORK_DIR/build.ms")"
             local app_bytes rt_bytes
             app_bytes="$(files_bytes "$WORK_DIR/cs_server/Server.dll" "$WORK_DIR/cs_server/Server.runtimeconfig.json" "$WORK_DIR/cs_client/Client.dll" "$WORK_DIR/cs_client/Client.runtimeconfig.json")"
             rt_bytes="$(dotnet_runtime_bytes)"
@@ -264,12 +260,10 @@ build_lang() {
         java)
             command -v javac >/dev/null 2>&1 && command -v java >/dev/null 2>&1 || { echo "javac/java not found on PATH" >"$build_log"; return 1; }
             mkdir -p "$WORK_DIR/java_out"
-            t0="$(now_ms)"
-            if ! javac -d "$WORK_DIR/java_out" "$SERVICE_DIR/java/Server.java" "$SERVICE_DIR/java/Client.java" >"$build_log" 2>&1; then
+            if ! time_exec "$build_log" "$build_log" "$WORK_DIR/build.ms" javac -d "$WORK_DIR/java_out" "$SERVICE_DIR/java/Server.java" "$SERVICE_DIR/java/Client.java"; then
                 return 1
             fi
-            t1="$(now_ms)"
-            BUILD_MS[$lang]=$((t1 - t0))
+            BUILD_MS[$lang]="$(cat "$WORK_DIR/build.ms")"
             local app_bytes rt_bytes
             app_bytes="$(dir_bytes "$WORK_DIR/java_out")"
             rt_bytes="$(java_runtime_bytes)"
@@ -302,17 +296,14 @@ start_server() {
 }
 
 run_client() {
-    local lang="$1"
-    local base_url="$2"
-    local out_file="$3"
-    local err_file="$4"
+    local lang="$1" base_url="$2" out_file="$3" err_file="$4" ms_file="$5"
     case "$lang" in
-        llmlang) BASE_URL="$base_url" "$WORK_DIR/llmlang_client" >"$out_file" 2>"$err_file" ;;
-        go)      BASE_URL="$base_url" "$WORK_DIR/go_client" >"$out_file" 2>"$err_file" ;;
-        python)  BASE_URL="$base_url" python3 "$SERVICE_DIR/python/client.py" >"$out_file" 2>"$err_file" ;;
-        nodejs)  BASE_URL="$base_url" node "$SERVICE_DIR/nodejs/client.js" >"$out_file" 2>"$err_file" ;;
-        csharp)  BASE_URL="$base_url" dotnet "$WORK_DIR/cs_client/Client.dll" >"$out_file" 2>"$err_file" ;;
-        java)    BASE_URL="$base_url" java -cp "$WORK_DIR/java_out" Client >"$out_file" 2>"$err_file" ;;
+        llmlang) time_exec "$out_file" "$err_file" "$ms_file" env BASE_URL="$base_url" "$WORK_DIR/llmlang_client" ;;
+        go)      time_exec "$out_file" "$err_file" "$ms_file" env BASE_URL="$base_url" "$WORK_DIR/go_client" ;;
+        python)  time_exec "$out_file" "$err_file" "$ms_file" env BASE_URL="$base_url" python3 "$SERVICE_DIR/python/client.py" ;;
+        nodejs)  time_exec "$out_file" "$err_file" "$ms_file" env BASE_URL="$base_url" node "$SERVICE_DIR/nodejs/client.js" ;;
+        csharp)  time_exec "$out_file" "$err_file" "$ms_file" env BASE_URL="$base_url" dotnet "$WORK_DIR/cs_client/Client.dll" ;;
+        java)    time_exec "$out_file" "$err_file" "$ms_file" env BASE_URL="$base_url" java -cp "$WORK_DIR/java_out" Client ;;
     esac
 }
 
@@ -369,10 +360,8 @@ for pair in "${PAIRS[@]}"; do
     fi
 
     rc=0
-    t0="$(now_ms)"
-    run_client "$cli_lang" "http://127.0.0.1:${port}" "$out_file" "$err_file" || rc=$?
-    t1="$(now_ms)"
-    run_ms=$((t1 - t0))
+    run_client "$cli_lang" "http://127.0.0.1:${port}" "$out_file" "$err_file" "$WORK_DIR/run.ms" || rc=$?
+    run_ms="$(cat "$WORK_DIR/run.ms")"
 
     kill "$ACTIVE_SRV_PID" 2>/dev/null || true
     wait "$ACTIVE_SRV_PID" 2>/dev/null || true

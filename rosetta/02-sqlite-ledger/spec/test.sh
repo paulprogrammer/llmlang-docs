@@ -32,13 +32,17 @@ resolve_llm_clang() {
     command -v llm-clang 2>/dev/null || true
 }
 
-now_ms() {
-    local ts
-    ts="$(date +%s%3N 2>/dev/null || true)"
-    case "$ts" in
-        *[!0-9]*|"") python3 -c 'import time; print(time.time_ns() // 1_000_000)' ;;
-        *) printf "%s" "$ts" ;;
-    esac
+TIME_CMD="$SCRIPT_DIR/../../lib/time_cmd.py"
+
+time_exec() {
+    local out_f="$1" err_f="$2" ms_f="$3"
+    shift 3
+    python3 "$TIME_CMD" "$out_f" "$err_f" "$ms_f" "$@"
+}
+
+time_exec_sh() {
+    local out_f="$1" err_f="$2" ms_f="$3" cmd="$4"
+    python3 "$TIME_CMD" --sh "$out_f" "$err_f" "$ms_f" "$cmd"
 }
 
 fmt_ms() {
@@ -190,24 +194,19 @@ verify_lang() {
                 FAIL=$((FAIL + 1))
                 return
             fi
-            t0="$(now_ms)"
-            if ! "$llm_clang_bin" "$SERVICE_DIR/llmlang/main.llm" -o "$WORK_DIR/ledger_llm" >"$build_log" 2>&1; then
-                t1="$(now_ms)"
-                compile_ms=$((t1 - t0))
+            if ! time_exec "$build_log" "$build_log" "$WORK_DIR/build.ms" "$llm_clang_bin" "$SERVICE_DIR/llmlang/main.llm" -o "$WORK_DIR/ledger_llm"; then
+                compile_ms="$(cat "$WORK_DIR/build.ms")"
                 printf "%-6s %-9s %10s %10s %10s %12s  %s\n" "FAIL" "$lang" "$(fmt_ms "$compile_ms")" "-" "$(fmt_ms "$compile_ms")" "-" "build failed"
                 cat "$build_log" >&2
                 FAIL=$((FAIL + 1))
                 return
             fi
-            t1="$(now_ms)"
-            compile_ms=$((t1 - t0))
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             size_bytes="$(exe_with_non_os_libs_bytes "$WORK_DIR/ledger_llm")"
             note="standalone binary"
 
-            t0="$(now_ms)"
-            DB_PATH="$db_file" "$WORK_DIR/ledger_llm" >"$out_file" 2>"$err_file" || rc=$?
-            t1="$(now_ms)"
-            run_ms=$((t1 - t0))
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" env DB_PATH="$db_file" "$WORK_DIR/ledger_llm" || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"
             total_ms=$((compile_ms + run_ms))
             ;;
         go)
@@ -216,24 +215,19 @@ verify_lang() {
                 FAIL=$((FAIL + 1))
                 return
             fi
-            t0="$(now_ms)"
-            if ! (cd "$SERVICE_DIR/go" && go build -o "$WORK_DIR/ledger_go" .) >"$build_log" 2>&1; then
-                t1="$(now_ms)"
-                compile_ms=$((t1 - t0))
+            if ! time_exec_sh "$build_log" "$build_log" "$WORK_DIR/build.ms" "(cd \"$SERVICE_DIR/go\" && go build -o \"$WORK_DIR/ledger_go\" .)"; then
+                compile_ms="$(cat "$WORK_DIR/build.ms")"
                 printf "%-6s %-9s %10s %10s %10s %12s  %s\n" "FAIL" "$lang" "$(fmt_ms "$compile_ms")" "-" "$(fmt_ms "$compile_ms")" "-" "build failed"
                 cat "$build_log" >&2
                 FAIL=$((FAIL + 1))
                 return
             fi
-            t1="$(now_ms)"
-            compile_ms=$((t1 - t0))
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             size_bytes="$(exe_with_non_os_libs_bytes "$WORK_DIR/ledger_go")"
             note="standalone binary"
 
-            t0="$(now_ms)"
-            DB_PATH="$db_file" "$WORK_DIR/ledger_go" >"$out_file" 2>"$err_file" || rc=$?
-            t1="$(now_ms)"
-            run_ms=$((t1 - t0))
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" env DB_PATH="$db_file" "$WORK_DIR/ledger_go" || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"
             total_ms=$((compile_ms + run_ms))
             ;;
         python)
@@ -248,10 +242,8 @@ verify_lang() {
             size_bytes=$((app_bytes + rt_bytes))
             note="app $(fmt_size "$app_bytes") + python runtime"
 
-            t0="$(now_ms)"
-            DB_PATH="$db_file" python3 "$SERVICE_DIR/python/main.py" >"$out_file" 2>"$err_file" || rc=$?
-            t1="$(now_ms)"
-            run_ms=$((t1 - t0))
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" env DB_PATH="$db_file" python3 "$SERVICE_DIR/python/main.py" || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"
             total_ms=$run_ms
             ;;
         nodejs)
@@ -266,10 +258,8 @@ verify_lang() {
             size_bytes=$((app_bytes + rt_bytes))
             note="app $(fmt_size "$app_bytes") + node runtime"
 
-            t0="$(now_ms)"
-            DB_PATH="$db_file" node --no-warnings "$SERVICE_DIR/nodejs/index.js" >"$out_file" 2>"$err_file" || rc=$?
-            t1="$(now_ms)"
-            run_ms=$((t1 - t0))
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" env DB_PATH="$db_file" node --no-warnings "$SERVICE_DIR/nodejs/index.js" || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"
             total_ms=$run_ms
             ;;
         csharp)
@@ -278,31 +268,26 @@ verify_lang() {
                 FAIL=$((FAIL + 1))
                 return
             fi
-            t0="$(now_ms)"
-            if ! dotnet build "$SERVICE_DIR/csharp/SqliteLedger.csproj" \
+            if ! time_exec "$build_log" "$build_log" "$WORK_DIR/build.ms" dotnet build "$SERVICE_DIR/csharp/SqliteLedger.csproj" \
                 -c Release \
                 -o "$WORK_DIR/csharp_out" \
                 -p:BaseIntermediateOutputPath="$WORK_DIR/csharp_obj/" \
-                --nologo -v quiet >"$build_log" 2>&1; then
-                t1="$(now_ms)"
-                compile_ms=$((t1 - t0))
+                --nologo -v quiet; then
+                compile_ms="$(cat "$WORK_DIR/build.ms")"
                 printf "%-6s %-9s %10s %10s %10s %12s  %s\n" "FAIL" "$lang" "$(fmt_ms "$compile_ms")" "-" "$(fmt_ms "$compile_ms")" "-" "build failed"
                 cat "$build_log" >&2
                 FAIL=$((FAIL + 1))
                 return
             fi
-            t1="$(now_ms)"
-            compile_ms=$((t1 - t0))
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             local app_bytes rt_bytes
             app_bytes="$(dir_bytes "$WORK_DIR/csharp_out")"
             rt_bytes="$(dotnet_runtime_bytes)"
             size_bytes=$((app_bytes + rt_bytes))
             note="app+deps $(fmt_size "$app_bytes") + .NET runtime"
 
-            t0="$(now_ms)"
-            DB_PATH="$db_file" dotnet "$WORK_DIR/csharp_out/SqliteLedger.dll" >"$out_file" 2>"$err_file" || rc=$?
-            t1="$(now_ms)"
-            run_ms=$((t1 - t0))
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" env DB_PATH="$db_file" dotnet "$WORK_DIR/csharp_out/SqliteLedger.dll" || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"
             total_ms=$((compile_ms + run_ms))
             ;;
         java)
@@ -311,29 +296,24 @@ verify_lang() {
                 FAIL=$((FAIL + 1))
                 return
             fi
-            t0="$(now_ms)"
-            if ! mvn -q -f "$SERVICE_DIR/java/pom.xml" \
+            if ! time_exec "$build_log" "$build_log" "$WORK_DIR/build.ms" mvn -q -f "$SERVICE_DIR/java/pom.xml" \
                 -Dbuild.dir="$WORK_DIR/java_target" \
-                package >"$build_log" 2>&1; then
-                t1="$(now_ms)"
-                compile_ms=$((t1 - t0))
+                package; then
+                compile_ms="$(cat "$WORK_DIR/build.ms")"
                 printf "%-6s %-9s %10s %10s %10s %12s  %s\n" "FAIL" "$lang" "$(fmt_ms "$compile_ms")" "-" "$(fmt_ms "$compile_ms")" "-" "build failed"
                 cat "$build_log" >&2
                 FAIL=$((FAIL + 1))
                 return
             fi
-            t1="$(now_ms)"
-            compile_ms=$((t1 - t0))
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             local app_bytes rt_bytes
             app_bytes="$(file_bytes "$WORK_DIR/java_target/sqlite-ledger.jar")"
             rt_bytes="$(java_runtime_bytes)"
             size_bytes=$((app_bytes + rt_bytes))
             note="fat jar $(fmt_size "$app_bytes") + JVM runtime"
 
-            t0="$(now_ms)"
-            DB_PATH="$db_file" java --enable-native-access=ALL-UNNAMED -jar "$WORK_DIR/java_target/sqlite-ledger.jar" >"$out_file" 2>"$err_file" || rc=$?
-            t1="$(now_ms)"
-            run_ms=$((t1 - t0))
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" env DB_PATH="$db_file" java --enable-native-access=ALL-UNNAMED -jar "$WORK_DIR/java_target/sqlite-ledger.jar" || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"
             total_ms=$((compile_ms + run_ms))
             ;;
         *)

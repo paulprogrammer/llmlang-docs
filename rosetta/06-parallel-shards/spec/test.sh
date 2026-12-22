@@ -15,13 +15,17 @@ else
     LANGS=("${ALL_LANGS[@]}")
 fi
 
-now_ms() {
-    local ts
-    ts="$(date +%s%3N 2>/dev/null || true)"
-    case "$ts" in
-        *[!0-9]*|"") python3 -c 'import time; print(time.time_ns() // 1_000_000)' ;;
-        *) printf "%s" "$ts" ;;
-    esac
+TIME_CMD="$SCRIPT_DIR/../../lib/time_cmd.py"
+
+time_exec() {
+    local out_f="$1" err_f="$2" ms_f="$3"
+    shift 3
+    python3 "$TIME_CMD" "$out_f" "$err_f" "$ms_f" "$@"
+}
+
+time_exec_sh() {
+    local out_f="$1" err_f="$2" ms_f="$3" cmd="$4"
+    python3 "$TIME_CMD" --sh "$out_f" "$err_f" "$ms_f" "$cmd"
 }
 
 fmt_ms() {
@@ -130,27 +134,25 @@ verify_lang() {
     case "$lang" in
         llmlang)
             loc="$(wc -l < "$SERVICE_DIR/llmlang/main.llm")"
-            t0="$(now_ms)"
-            if ! llm-clang "$SERVICE_DIR/llmlang/main.llm" -o "$WORK_DIR/par_llm" >"$build_log" 2>&1; then
+            if ! time_exec "$build_log" "$build_log" "$WORK_DIR/build.ms" llm-clang "$SERVICE_DIR/llmlang/main.llm" -o "$WORK_DIR/par_llm"; then
                 cat "$build_log" >&2; FAIL=$((FAIL + 1)); return
             fi
-            t1="$(now_ms)"; compile_ms=$((t1 - t0))
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             size_bytes="$(exe_with_non_os_libs_bytes "$WORK_DIR/par_llm")"
             note="lock-free structured concurrency (fan 8 8)"
-            t0="$(now_ms)"; "$WORK_DIR/par_llm" >"$out_file" 2>"$err_file" || rc=$?; t1="$(now_ms)"
-            run_ms=$((t1 - t0)); total_ms=$((compile_ms + run_ms))
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" "$WORK_DIR/par_llm" || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"; total_ms=$((compile_ms + run_ms))
             ;;
         go)
             loc="$(wc -l < "$SERVICE_DIR/go/main.go")"
-            t0="$(now_ms)"
-            if ! (cd "$SERVICE_DIR/go" && go build -o "$WORK_DIR/par_go" .) >"$build_log" 2>&1; then
+            if ! time_exec_sh "$build_log" "$build_log" "$WORK_DIR/build.ms" "(cd \"$SERVICE_DIR/go\" && go build -o \"$WORK_DIR/par_go\" .)"; then
                 cat "$build_log" >&2; FAIL=$((FAIL + 1)); return
             fi
-            t1="$(now_ms)"; compile_ms=$((t1 - t0))
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             size_bytes="$(exe_with_non_os_libs_bytes "$WORK_DIR/par_go")"
             note="8 goroutines + sync.Mutex"
-            t0="$(now_ms)"; "$WORK_DIR/par_go" >"$out_file" 2>"$err_file" || rc=$?; t1="$(now_ms)"
-            run_ms=$((t1 - t0)); total_ms=$((compile_ms + run_ms))
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" "$WORK_DIR/par_go" || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"; total_ms=$((compile_ms + run_ms))
             ;;
         python)
             loc="$(wc -l < "$SERVICE_DIR/python/main.py")"
@@ -159,8 +161,8 @@ verify_lang() {
             rt_bytes="$(python_runtime_bytes)"
             size_bytes=$((app_bytes + rt_bytes))
             note="ThreadPoolExecutor + threading.Lock (GIL)"
-            t0="$(now_ms)"; python3 "$SERVICE_DIR/python/main.py" >"$out_file" 2>"$err_file" || rc=$?; t1="$(now_ms)"
-            run_ms=$((t1 - t0)); total_ms=$run_ms
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" python3 "$SERVICE_DIR/python/main.py" || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"; total_ms=$run_ms
             ;;
         nodejs)
             loc="$(wc -l < "$SERVICE_DIR/nodejs/index.js")"
@@ -169,40 +171,38 @@ verify_lang() {
             rt_bytes="$(node_runtime_bytes)"
             size_bytes=$((app_bytes + rt_bytes))
             note="8 worker_threads + SharedArrayBuffer/Atomics"
-            t0="$(now_ms)"; node "$SERVICE_DIR/nodejs/index.js" >"$out_file" 2>"$err_file" || rc=$?; t1="$(now_ms)"
-            run_ms=$((t1 - t0)); total_ms=$run_ms
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" node "$SERVICE_DIR/nodejs/index.js" || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"; total_ms=$run_ms
             ;;
         csharp)
             loc="$(wc -l < "$SERVICE_DIR/csharp/Program.cs")"
-            t0="$(now_ms)"
             cp -r "$SERVICE_DIR/csharp" "$WORK_DIR/cs_src"
-            if ! dotnet build "$WORK_DIR/cs_src/ParallelShards.csproj" -c Release -o "$WORK_DIR/cs_out"  --nologo -v quiet >"$build_log" 2>&1; then
+            if ! time_exec "$build_log" "$build_log" "$WORK_DIR/build.ms" dotnet build "$WORK_DIR/cs_src/ParallelShards.csproj" -c Release -o "$WORK_DIR/cs_out"  --nologo -v quiet; then
                 cat "$build_log" >&2; FAIL=$((FAIL + 1)); return
             fi
-            t1="$(now_ms)"; compile_ms=$((t1 - t0))
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             local app_bytes rt_bytes
             app_bytes="$(files_bytes "$WORK_DIR/cs_out/ParallelShards.dll" "$WORK_DIR/cs_out/ParallelShards.runtimeconfig.json")"
             rt_bytes="$(dotnet_runtime_bytes)"
             size_bytes=$((app_bytes + rt_bytes))
             note="8 Task.Run workers + lock mutex"
-            t0="$(now_ms)"; dotnet "$WORK_DIR/cs_out/ParallelShards.dll" >"$out_file" 2>"$err_file" || rc=$?; t1="$(now_ms)"
-            run_ms=$((t1 - t0)); total_ms=$((compile_ms + run_ms))
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" dotnet "$WORK_DIR/cs_out/ParallelShards.dll" || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"; total_ms=$((compile_ms + run_ms))
             ;;
         java)
             loc="$(wc -l < "$SERVICE_DIR/java/Main.java")"
             mkdir -p "$WORK_DIR/java_out"
-            t0="$(now_ms)"
-            if ! javac -d "$WORK_DIR/java_out" "$SERVICE_DIR/java/Main.java" >"$build_log" 2>&1; then
+            if ! time_exec "$build_log" "$build_log" "$WORK_DIR/build.ms" javac -d "$WORK_DIR/java_out" "$SERVICE_DIR/java/Main.java"; then
                 cat "$build_log" >&2; FAIL=$((FAIL + 1)); return
             fi
-            t1="$(now_ms)"; compile_ms=$((t1 - t0))
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             local app_bytes rt_bytes
             app_bytes="$(file_bytes "$WORK_DIR/java_out/Main.class")"
             rt_bytes="$(java_runtime_bytes)"
             size_bytes=$((app_bytes + rt_bytes))
             note="8-thread ExecutorService + ReentrantLock"
-            t0="$(now_ms)"; java -cp "$WORK_DIR/java_out" Main >"$out_file" 2>"$err_file" || rc=$?; t1="$(now_ms)"
-            run_ms=$((t1 - t0)); total_ms=$((compile_ms + run_ms))
+            time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" java -cp "$WORK_DIR/java_out" Main || rc=$?
+            run_ms="$(cat "$WORK_DIR/run.ms")"; total_ms=$((compile_ms + run_ms))
             ;;
         *)
             printf "%-6s %-9s %5s %10s %10s %10s %12s  %s\n" "FAIL" "$lang" "-" "-" "-" "-" "-" "unknown language"

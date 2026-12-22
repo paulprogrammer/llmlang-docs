@@ -19,13 +19,17 @@ trap cleanup EXIT
 ALL_LANGS=(llmlang go python nodejs csharp java)
 if [ "$#" -gt 0 ]; then LANGS=("$@"); else LANGS=("${ALL_LANGS[@]}"); fi
 
-now_ms() {
-    local ts
-    ts="$(date +%s%3N 2>/dev/null || true)"
-    case "$ts" in
-        *[!0-9]*|"") python3 -c 'import time; print(time.time_ns() // 1_000_000)' ;;
-        *) printf "%s" "$ts" ;;
-    esac
+TIME_CMD="$SCRIPT_DIR/../../lib/time_cmd.py"
+
+time_exec() {
+    local out_f="$1" err_f="$2" ms_f="$3"
+    shift 3
+    python3 "$TIME_CMD" "$out_f" "$err_f" "$ms_f" "$@"
+}
+
+time_exec_sh() {
+    local out_f="$1" err_f="$2" ms_f="$3" cmd="$4"
+    python3 "$TIME_CMD" --sh "$out_f" "$err_f" "$ms_f" "$cmd"
 }
 
 fmt_ms() { if [ "$1" = "-" ]; then printf "%s" "-"; else printf "%d ms" "$1"; fi; }
@@ -135,9 +139,8 @@ verify_lang() {
 
     case "$lang" in
         llmlang)
-            t0="$(now_ms)"
-            if ! llm-clang "$SERVICE_DIR/llmlang/main.llm" -o "$WORK_DIR/auth_llm" >"$build_log" 2>&1; then cat "$build_log" >&2; FAIL=$((FAIL + 1)); return; fi
-            t1="$(now_ms)"; compile_ms=$((t1 - t0))
+            if ! time_exec "$build_log" "$build_log" "$WORK_DIR/build.ms" llm-clang "$SERVICE_DIR/llmlang/main.llm" -o "$WORK_DIR/auth_llm"; then cat "$build_log" >&2; FAIL=$((FAIL + 1)); return;            fi
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             size_bytes="$(exe_with_non_os_libs_bytes "$WORK_DIR/auth_llm")"
             port="$(pick_ephemeral_port)"
             note="M \"guard\" + built-in RFC 9457 (port $port)"
@@ -145,9 +148,8 @@ verify_lang() {
             ACTIVE_SRV_PID=$!
             ;;
         go)
-            t0="$(now_ms)"
-            if ! (cd "$SERVICE_DIR/go" && go build -o "$WORK_DIR/auth_go" .) >"$build_log" 2>&1; then cat "$build_log" >&2; FAIL=$((FAIL + 1)); return; fi
-            t1="$(now_ms)"; compile_ms=$((t1 - t0))
+            if ! time_exec_sh "$build_log" "$build_log" "$WORK_DIR/build.ms" "(cd \"$SERVICE_DIR/go\" && go build -o \"$WORK_DIR/auth_go\" .)"; then cat "$build_log" >&2; FAIL=$((FAIL + 1)); return;            fi
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             size_bytes="$(exe_with_non_os_libs_bytes "$WORK_DIR/auth_go")"
             port="$(pick_ephemeral_port)"
             note="net/http middleware (port $port)"
@@ -173,10 +175,9 @@ verify_lang() {
             ACTIVE_SRV_PID=$!
             ;;
         csharp)
-            t0="$(now_ms)"
             cp -r "$SERVICE_DIR/csharp" "$WORK_DIR/cs_src"
-            if ! dotnet build "$WORK_DIR/cs_src/AuthGuards.csproj" -c Release -o "$WORK_DIR/cs_out"  --nologo -v quiet >"$build_log" 2>&1; then cat "$build_log" >&2; FAIL=$((FAIL + 1)); return; fi
-            t1="$(now_ms)"; compile_ms=$((t1 - t0))
+            if ! time_exec "$build_log" "$build_log" "$WORK_DIR/build.ms" dotnet build "$WORK_DIR/cs_src/AuthGuards.csproj" -c Release -o "$WORK_DIR/cs_out"  --nologo -v quiet; then cat "$build_log" >&2; FAIL=$((FAIL + 1)); return; fi
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             local app_bytes rt_bytes
             app_bytes="$(files_bytes "$WORK_DIR/cs_out/AuthGuards.dll" "$WORK_DIR/cs_out/AuthGuards.runtimeconfig.json")"
             rt_bytes="$(dotnet_runtime_bytes)"; size_bytes=$((app_bytes + rt_bytes))
@@ -187,9 +188,8 @@ verify_lang() {
             ;;
         java)
             mkdir -p "$WORK_DIR/java_out"
-            t0="$(now_ms)"
-            if ! javac -d "$WORK_DIR/java_out" "$SERVICE_DIR/java/Main.java" >"$build_log" 2>&1; then cat "$build_log" >&2; FAIL=$((FAIL + 1)); return; fi
-            t1="$(now_ms)"; compile_ms=$((t1 - t0))
+            if ! time_exec "$build_log" "$build_log" "$WORK_DIR/build.ms" javac -d "$WORK_DIR/java_out" "$SERVICE_DIR/java/Main.java"; then cat "$build_log" >&2; FAIL=$((FAIL + 1)); return;            fi
+            compile_ms="$(cat "$WORK_DIR/build.ms")"
             local app_bytes rt_bytes
             app_bytes="$(dir_bytes "$WORK_DIR/java_out")"
             rt_bytes="$(java_runtime_bytes)"; size_bytes=$((app_bytes + rt_bytes))
@@ -213,10 +213,8 @@ verify_lang() {
         FAIL=$((FAIL + 1)); return
     fi
 
-    t0="$(now_ms)"
-    BASE_URL="http://127.0.0.1:${port}" python3 "$SCRIPT_DIR/verify_client.py" >"$out_file" 2>"$err_file" || rc=$?
-    t1="$(now_ms)"
-    run_ms=$((t1 - t0))
+    time_exec "$out_file" "$err_file" "$WORK_DIR/run.ms" env BASE_URL="http://127.0.0.1:${port}" python3 "$SCRIPT_DIR/verify_client.py" || rc=$?
+    run_ms="$(cat "$WORK_DIR/run.ms")"
 
     kill "$ACTIVE_SRV_PID" 2>/dev/null || true
     wait "$ACTIVE_SRV_PID" 2>/dev/null || true
