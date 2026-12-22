@@ -15,10 +15,27 @@ jobs:
       - name: Check relative markdown links
         run: ./rosetta/run_all.sh --links-only
 
+      - name: Install llmlang v1.0.0 release tarball
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang libssl-dev libsqlite3-dev pkg-config
+          mkdir -p "$HOME/.local/share/llmlang"
+          curl -fsSL https://github.com/paulprogrammer/llmlang/releases/download/v1.0.0/llmlang-linux-x86_64.tar.gz \
+            | tar -xz -C "$HOME/.local/share/llmlang"
+          if [ -d "$HOME/.local/share/llmlang/llmlang-linux-x86_64" ]; then
+            echo "$HOME/.local/share/llmlang/llmlang-linux-x86_64" >> "$GITHUB_PATH"
+          else
+            echo "$HOME/.local/share/llmlang" >> "$GITHUB_PATH"
+          fi
+
+      - name: Verify llmlang toolchain
+        run: llmlang --version
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version: "1.22"
+          cache: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -36,10 +53,10 @@ jobs:
           dotnet-version: "9.0.x"
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
-      - name: Run non-llmlang Rosetta verification (when llmlang release tarball is not yet published)
-        run: ./rosetta/run_all.sh --skip-examples go python nodejs csharp java
+      - name: Run full verification (links, 16 examples, all 9 Rosetta suites x 6 languages)
+        run: ./rosetta/run_all.sh
