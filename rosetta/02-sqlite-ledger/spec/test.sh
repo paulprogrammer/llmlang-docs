@@ -267,7 +267,7 @@ verify_lang() {
             note="app $(fmt_size "$app_bytes") + node runtime"
 
             t0="$(now_ms)"
-            DB_PATH="$db_file" node "$SERVICE_DIR/nodejs/index.js" >"$out_file" 2>"$err_file" || rc=$?
+            DB_PATH="$db_file" node --no-warnings "$SERVICE_DIR/nodejs/index.js" >"$out_file" 2>"$err_file" || rc=$?
             t1="$(now_ms)"
             run_ms=$((t1 - t0))
             total_ms=$run_ms
