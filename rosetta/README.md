@@ -64,3 +64,11 @@ To keep cross-language comparisons fair and reproducible, every implementation o
 | [05-order-fsm](./05-order-fsm/README.md) | Order fulfillment and payment FSM operating over 10,000 shapes/structs (120,000 event dispatches with guards, retries, and ledger side effects). | `llmlang`, `go`, `python`, `nodejs`, `csharp`, `java` |
 | [06-parallel-shards](./06-parallel-shards/README.md) | Multithreaded 8-shard risk-and-pricing workflow (800,000 items) comparing lock-free structured concurrency (`fan`), mutex efficiency, and compactness. | `llmlang`, `go`, `python`, `nodejs`, `csharp`, `java` |
 | [07-quantum-sim](./07-quantum-sim/README.md) | 3-qubit statevector quantum simulator (`X`, `Z`, `H`, `S`, `CNOT`, `Toffoli`) verifying GHZ, interference, and phase entanglement. | `llmlang`, `go`, `python`, `nodejs`, `csharp`, `java` |
+| [08-bounded-channel](./08-bounded-channel/README.md) | 3-stage concurrent producer-transformer-consumer pipeline over typed bounded FIFO channels (cap 16, 5,000 items). | `llmlang`, `go`, `python`, `nodejs`, `csharp`, `java` |
+| [09-auth-guards](./09-auth-guards/README.md) | Composable HTTP authentication and role-authorization guards (`M "guard"`) with RFC 9457 `application/problem+json` denials. | `llmlang`, `go`, `python`, `nodejs`, `csharp`, `java` |
+
+Run every Rosetta suite, standalone example compile check, and relative markdown link check in one command:
+
+```bash
+./rosetta/run_all.sh
+```

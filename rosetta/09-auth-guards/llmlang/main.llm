@@ -1,0 +1,77 @@
+// 09-auth-guards in llmlang: composable M "guard" middleware + RFC 9457 guard_deny.
+I http reply
+I http set_ctx_str
+I http ctx_str
+I err fail
+
+# MeResp user:str role:str
+# ApproveResp approved:str by:str
+
+: auth:int req:handle
+    L key hdr $ req "X-API-Key"
+    . ? = $ key 0
+        R @2 fail 401 "missing or invalid API key"
+        0
+    . ? = $ key "key-clerk"
+        . @3 set_ctx_str $ req "user" "alice"
+        R @3 set_ctx_str $ req "role" "clerk"
+        0
+    . ? = $ key "key-approver"
+        . @3 set_ctx_str $ req "user" "bob"
+        R @3 set_ctx_str $ req "role" "approver"
+        0
+    @2 fail 401 "missing or invalid API key"
+
+: role:int req:handle wanted:str
+    L actual @2 ctx_str $ req "role"
+    . ? = $ actual 0
+        R @2 fail 403 sc "requires role " $ wanted
+        0
+    ? = $ actual $ wanted
+        1
+        @2 fail 403 sc "requires role " $ wanted
+
+: h_readyz:int req:handle
+    @4 reply > req 200 "Content-Type: application/json" "{\"status\":\"ready\"}"
+
+M "guard" "auth"
+: h_me:int req:handle
+    L u @2 ctx_str $ req "user"
+    L rl @2 ctx_str $ req "role"
+    L r N MeResp 1
+    . S $ r user 0 > u
+    . S $ r role 0 > rl
+    L j jpo $ r 0
+    @4 reply > req 200 "Content-Type: application/json" > j
+
+M "guard" "auth"
+M "guard" "role:approver"
+: h_approve:int req:handle id:str
+    L u @2 ctx_str $ req "user"
+    L r N ApproveResp 1
+    . S $ r approved 0 > id
+    . S $ r by 0 > u
+    L j jpo $ r 0
+    @4 reply > req 200 "Content-Type: application/json" > j
+
+: h_404:int req:handle
+    @4 reply > req 404 "Content-Type: application/json" "{\"error\":\"not_found\"}"
+
+: resolve_port:str
+    L p env "PORT"
+    . ? = $ p 0
+        R "8080"
+        0
+    . ? = sl $ p 0
+        R "8080"
+        0
+    > p
+
+: main:int
+    L port @0 resolve_port
+    rt > port 3
+        "GET" "/readyz" h_readyz
+        "GET" "/me" h_me
+        "POST" "/expenses/:id/approve" h_approve
+        h_404
+    0

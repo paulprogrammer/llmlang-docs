@@ -1,0 +1,70 @@
+// 08-bounded-channel in llmlang: 3-stage concurrent pipeline over typed bounded FIFO channels.
+I io stdout
+I err code
+
+# Job seq:int amount:int
+# Result seq:int net:int
+# Summary count:int sum_seq:int sum_net:int
+
+: mod:int a:int b:int
+    - $ a * / $ a $ b $ b
+
+: make_job:Job seq:int
+    L j N Job 1
+    . S $ j seq 0 $ seq
+    . S $ j amount 0 + 100 @2 mod * $ seq 37 900
+    > j
+
+: make_result:Result seq:int net:int
+    L r N Result 1
+    . S $ r seq 0 $ seq
+    . S $ r net 0 $ net
+    > r
+
+: producer:int q1:chan:Job seq:int max_n:int
+    ? lt $ max_n $ seq
+        . cclose > q1
+        $ max_n
+        . csend $ q1 @1 make_job $ seq
+        @3 producer > q1 + $ seq 1 $ max_n
+
+: transformer:int q1:chan:Job q2:chan:Result
+    L j crecv $ q1
+    ? = @0 code 410
+        . cclose $ q2
+        0
+        L seq G $ j seq 0
+        L amt G $ j amount 0
+        L net ? = @2 mod $ seq 2 0
+            - $ amt / * $ amt 5 100
+            + $ amt 10
+        . csend $ q2 @2 make_result $ seq $ net
+        @2 transformer $ q1 $ q2
+
+: consumer_loop:int q2:chan:Result out:Summary
+    L r crecv $ q2
+    ? = @0 code 410
+        0
+        . S $ out count 0 + G $ out count 0 1
+        . S $ out sum_seq 0 + G $ out sum_seq 0 G $ r seq 0
+        . S $ out sum_net 0 + G $ out sum_net 0 G $ r net 0
+        @2 consumer_loop $ q2 $ out
+
+: consumer:Summary q2:chan:Result
+    L out N Summary 1
+    . S $ out count 0 0
+    . S $ out sum_seq 0 0
+    . S $ out sum_net 0 0
+    . @2 consumer_loop > q2 $ out
+    > out
+
+: main:int
+    L q1 chan Job 16
+    L q2 chan Result 16
+    L summary par 3 3
+        p @3 producer $ q1 1 5000
+        t @2 transformer $ q1 $ q2
+        c @1 consumer $ q2
+        . ) @0 stdout sc "produced=" sc str $ p sc " consumed=" sc str G $ c count 0 sc " sum_seq=" sc str G $ c sum_seq 0 sc " sum_net=" sc str G $ c sum_net 0 "\n"
+        0
+    > summary
