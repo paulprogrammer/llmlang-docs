@@ -20,3 +20,4 @@
 ## Examples & Rosetta Corpus
 - [Standalone Examples](./examples/README.md): Focused `.llm` programs covering ownership, SoA, JSON, panic traps, structured concurrency (`par`), fixed-point `money`, and 3-qubit quantum simulation.
 - [Rosetta Dataset](./rosetta/README.md): Equivalent runnable services across `llmlang`, Go, Python, Node.js, C#, and Java with automated verification harnesses (`rosetta/run_all.sh`).
+- [Editor & Syntax Highlighters](./editors/README.md): Grammar and highlighter rulesets for TextMate/VS Code/Shiki, Sublime Text, Vim/Neovim, Zed/Tree-sitter, Highlight.js, Prism.js, and Pygments.

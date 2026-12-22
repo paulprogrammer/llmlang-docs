@@ -1,0 +1,12 @@
+id = "llmlang"
+name = "llmlang"
+version = "1.0.0"
+schema_version = 1
+authors = ["Paul"]
+description = "Syntax highlighting and language support for llmlang (.llm, .llmi)"
+repository = "https://github.com/paulprogrammer/llmlang-docs"
+
+[grammars.llmlang]
+repository = "https://github.com/paulprogrammer/llmlang-docs"
+path = "editors/tree-sitter-llmlang"
+rev = "main"

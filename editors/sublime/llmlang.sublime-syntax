@@ -1,0 +1,104 @@
+%YAML 1.2
+---
+name: llmlang
+file_extensions:
+  - llm
+  - llmi
+scope: source.llmlang
+
+contexts:
+  main:
+    - match: '//.*$'
+      scope: comment.line.double-slash.llmlang
+
+    - match: '"""'
+      scope: punctuation.definition.string.begin.llmlang
+      push: raw_string
+
+    - match: '"'
+      scope: punctuation.definition.string.begin.llmlang
+      push: double_string
+
+    - match: '@ffi\b'
+      scope: keyword.control.directive.llmlang
+
+    - match: '->'
+      scope: keyword.operator.arrow.llmlang
+
+    - match: '\b(M)\s+("(?:test|otel|guard|deny|max_fork_depth)")'
+      captures:
+        1: keyword.control.metadata.llmlang
+        2: support.constant.metadata-tag.llmlang
+
+    - match: '(?:^|\s)(:)\s+([A-Za-z_][A-Za-z0-9_]*)(:)((?:chan:)?[A-Za-z_][A-Za-z0-9_]*)'
+      captures:
+        1: keyword.declaration.function.llmlang
+        2: entity.name.function.llmlang
+        3: punctuation.separator.type.llmlang
+        4: storage.type.llmlang
+
+    - match: '(?:^|\s)(#)\s+([A-Z][A-Za-z0-9_]*)'
+      captures:
+        1: keyword.declaration.shape.llmlang
+        2: entity.name.type.shape.llmlang
+
+    - match: '\b([A-Za-z_][A-Za-z0-9_]*)(:)((?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|[A-Z][A-Za-z0-9_]*))\b'
+      captures:
+        1: variable.parameter.llmlang
+        2: punctuation.separator.type.llmlang
+        3: storage.type.llmlang
+
+    - match: '%(?:str|[+\-*/])'
+      scope: keyword.operator.money.llmlang
+
+    - match: '%-?[0-9]+(?:\.[0-9]+)?'
+      scope: constant.numeric.money.llmlang
+
+    - match: '(?<![A-Za-z0-9_])-?[0-9]+\.[0-9]+\b'
+      scope: constant.numeric.float.llmlang
+
+    - match: '(?<![A-Za-z0-9_])-?[0-9]+\b'
+      scope: constant.numeric.integer.llmlang
+
+    - match: '(@[0-9]*)\s+([A-Za-z_][A-Za-z0-9_]*)'
+      captures:
+        1: keyword.operator.apply.llmlang
+        2: entity.name.function.call.llmlang
+
+    - match: '\^[0-9]+\b'
+      scope: variable.other.debruijn.llmlang
+
+    - match: '\b[NGSMXLIR]\b'
+      scope: keyword.control.llmlang
+
+    - match: '\b(?:par|fan|pmap|chan|csend_to|csend|crecv_to|crecv|cclose)\b'
+      scope: keyword.control.concurrency.llmlang
+
+    - match: '\b(?:match|map|flt|jn|rt)\b'
+      scope: keyword.control.flow.llmlang
+
+    - match: '\b(?:tn[+-]|http|srv|hdr|env|fo|jpo|jpa|jp|ju|oe|sl|sc|ss|sf|sr|sp|tns|tn|tz|tg|ts|str|gt|lt|xor)\b'
+      scope: support.function.builtin.llmlang
+
+    - match: '\b(?:int|money|f64|bool|str|bytes|json|handle)\b'
+      scope: storage.type.primitive.llmlang
+
+    - match: '(?<![A-Za-z0-9_])[>$~](?=\s)'
+      scope: keyword.operator.ownership.llmlang
+
+    - match: '(?:^|\s)[+\-*/=<&|?!^`.():#](?=\s|$)'
+      scope: keyword.operator.llmlang
+
+  raw_string:
+    - meta_scope: string.quoted.triple.raw.llmlang
+    - match: '"""'
+      scope: punctuation.definition.string.end.llmlang
+      pop: true
+
+  double_string:
+    - meta_scope: string.quoted.double.llmlang
+    - match: '\\[ntr\\"]'
+      scope: constant.character.escape.llmlang
+    - match: '"'
+      scope: punctuation.definition.string.end.llmlang
+      pop: true

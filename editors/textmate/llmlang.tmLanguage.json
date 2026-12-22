@@ -1,0 +1,194 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "llmlang",
+  "scopeName": "source.llmlang",
+  "fileTypes": ["llm", "llmi"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#llmi_directives" },
+    { "include": "#metadata" },
+    { "include": "#declarations" },
+    { "include": "#money" },
+    { "include": "#numbers" },
+    { "include": "#apply" },
+    { "include": "#debruijn" },
+    { "include": "#keywords_upper" },
+    { "include": "#keywords_lower" },
+    { "include": "#types" },
+    { "include": "#ownership" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.llmlang",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.triple.raw.llmlang",
+          "begin": "\"\"\"",
+          "end": "\"\"\""
+        },
+        {
+          "name": "string.quoted.double.llmlang",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.llmlang",
+              "match": "\\\\[ntr\\\\\"]"
+            }
+          ]
+        }
+      ]
+    },
+    "llmi_directives": {
+      "patterns": [
+        {
+          "name": "keyword.control.directive.llmlang",
+          "match": "@ffi\\b"
+        },
+        {
+          "name": "keyword.operator.arrow.llmlang",
+          "match": "->"
+        }
+      ]
+    },
+    "metadata": {
+      "patterns": [
+        {
+          "match": "\\b(M)\\s+(\"(?:test|otel|guard|deny|max_fork_depth)\")",
+          "captures": {
+            "1": { "name": "keyword.control.metadata.llmlang" },
+            "2": { "name": "support.constant.metadata-tag.llmlang" }
+          }
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "(^|\\s)(:)\\s+([A-Za-z_][A-Za-z0-9_]*)(:)((?:chan:)?[A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "2": { "name": "keyword.declaration.function.llmlang" },
+            "3": { "name": "entity.name.function.llmlang" },
+            "4": { "name": "punctuation.separator.type.llmlang" },
+            "5": { "name": "storage.type.llmlang" }
+          }
+        },
+        {
+          "match": "(^|\\s)(#)\\s+([A-Z][A-Za-z0-9_]*)",
+          "captures": {
+            "2": { "name": "keyword.declaration.shape.llmlang" },
+            "3": { "name": "entity.name.type.shape.llmlang" }
+          }
+        },
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)(:)((?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|[A-Z][A-Za-z0-9_]*))\\b",
+          "captures": {
+            "1": { "name": "variable.parameter.llmlang" },
+            "2": { "name": "punctuation.separator.type.llmlang" },
+            "3": { "name": "storage.type.llmlang" }
+          }
+        }
+      ]
+    },
+    "money": {
+      "patterns": [
+        {
+          "name": "keyword.operator.money.llmlang",
+          "match": "%(?:str|[+\\-*/])"
+        },
+        {
+          "name": "constant.numeric.money.llmlang",
+          "match": "%-?[0-9]+(?:\\.[0-9]+)?"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.llmlang",
+          "match": "(?<![A-Za-z0-9_])-?[0-9]+\\.[0-9]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.llmlang",
+          "match": "(?<![A-Za-z0-9_])-?[0-9]+\\b"
+        }
+      ]
+    },
+    "apply": {
+      "patterns": [
+        {
+          "match": "(@[0-9]*)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.operator.apply.llmlang" },
+            "2": { "name": "entity.name.function.call.llmlang" }
+          }
+        }
+      ]
+    },
+    "debruijn": {
+      "patterns": [
+        {
+          "name": "variable.other.debruijn.llmlang",
+          "match": "\\^[0-9]+\\b"
+        }
+      ]
+    },
+    "keywords_upper": {
+      "patterns": [
+        {
+          "name": "keyword.control.llmlang",
+          "match": "\\b[NGSMXLIR]\\b"
+        }
+      ]
+    },
+    "keywords_lower": {
+      "patterns": [
+        {
+          "name": "keyword.control.concurrency.llmlang",
+          "match": "\\b(?:par|fan|pmap|chan|csend_to|csend|crecv_to|crecv|cclose)\\b"
+        },
+        {
+          "name": "keyword.control.flow.llmlang",
+          "match": "\\b(?:match|map|flt|jn|rt)\\b"
+        },
+        {
+          "name": "support.function.builtin.llmlang",
+          "match": "\\b(?:tn[+-]|http|srv|hdr|env|fo|jpo|jpa|jp|ju|oe|sl|sc|ss|sf|sr|sp|tns|tn|tz|tg|ts|str|gt|lt|xor)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.primitive.llmlang",
+          "match": "\\b(?:int|money|f64|bool|str|bytes|json|handle)\\b"
+        }
+      ]
+    },
+    "ownership": {
+      "patterns": [
+        {
+          "name": "keyword.operator.ownership.llmlang",
+          "match": "(?<![A-Za-z0-9_])[>$~](?=\\s)"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.llmlang",
+          "match": "(?:^|\\s)(?:[+\\-*/=<&|?!^`.():#])(?=\\s|$)"
+        }
+      ]
+    }
+  }
+}

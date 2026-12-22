@@ -14,6 +14,7 @@ The `llmlang` compiler and runtime live in the separate [llmlang repository](htt
 | [docs/](./docs/) | User, setup, component, database, Driver SDK, MCP, diagnostics, and design documentation. |
 | [examples/](./examples/) | Standalone `.llm` programs covering core language features. |
 | [rosetta/](./rosetta/) | Equivalent service implementations in `llmlang`, Go, Python, Node.js, C#, and Java (run all via `rosetta/run_all.sh`). |
+| [editors/](./editors/) | Syntax highlighting rulesets for TextMate/VS Code/Shiki, Sublime, Vim/Neovim, Zed/Tree-sitter, Highlight.js, Prism, and Pygments. |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | CC0 contribution waiver and verification guidelines. |
 | [llms.txt](./llms.txt) | Concise AI-crawler entry point indexing core docs and Rosetta datasets. |
 | [LICENSE](./LICENSE) | CC0 1.0 Universal Public Domain Dedication. |

@@ -1,0 +1,6 @@
+name = "llmlang"
+grammar = "llmlang"
+path_suffixes = ["llm", "llmi"]
+line_comments = ["// "]
+tab_size = 4
+hard_tabs = false

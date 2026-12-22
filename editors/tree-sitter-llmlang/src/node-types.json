@@ -1,0 +1,438 @@
+[
+  {
+    "type": "builtin_keyword",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "concurrency_keyword",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "control_keyword",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "primitive_type",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "source_file",
+    "named": true,
+    "root": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "apply_operator",
+          "named": true
+        },
+        {
+          "type": "arrow",
+          "named": true
+        },
+        {
+          "type": "builtin_keyword",
+          "named": true
+        },
+        {
+          "type": "concurrency_keyword",
+          "named": true
+        },
+        {
+          "type": "control_keyword",
+          "named": true
+        },
+        {
+          "type": "debruijn_index",
+          "named": true
+        },
+        {
+          "type": "ffi_directive",
+          "named": true
+        },
+        {
+          "type": "float_literal",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "int_literal",
+          "named": true
+        },
+        {
+          "type": "money_literal",
+          "named": true
+        },
+        {
+          "type": "money_operator",
+          "named": true
+        },
+        {
+          "type": "ownership_operator",
+          "named": true
+        },
+        {
+          "type": "prefix_operator",
+          "named": true
+        },
+        {
+          "type": "primitive_type",
+          "named": true
+        },
+        {
+          "type": "raw_string",
+          "named": true
+        },
+        {
+          "type": "shape_identifier",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "typed_binding",
+          "named": true
+        },
+        {
+          "type": "upper_keyword",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "typed_binding",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "type_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "upper_keyword",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": ":",
+    "named": false
+  },
+  {
+    "type": "G",
+    "named": false
+  },
+  {
+    "type": "I",
+    "named": false
+  },
+  {
+    "type": "L",
+    "named": false
+  },
+  {
+    "type": "M",
+    "named": false
+  },
+  {
+    "type": "N",
+    "named": false
+  },
+  {
+    "type": "R",
+    "named": false
+  },
+  {
+    "type": "S",
+    "named": false
+  },
+  {
+    "type": "X",
+    "named": false
+  },
+  {
+    "type": "apply_operator",
+    "named": true
+  },
+  {
+    "type": "arrow",
+    "named": true
+  },
+  {
+    "type": "bool",
+    "named": false
+  },
+  {
+    "type": "bytes",
+    "named": false
+  },
+  {
+    "type": "cclose",
+    "named": false
+  },
+  {
+    "type": "chan",
+    "named": false
+  },
+  {
+    "type": "comment",
+    "named": true,
+    "extra": true
+  },
+  {
+    "type": "crecv",
+    "named": false
+  },
+  {
+    "type": "crecv_to",
+    "named": false
+  },
+  {
+    "type": "csend",
+    "named": false
+  },
+  {
+    "type": "csend_to",
+    "named": false
+  },
+  {
+    "type": "debruijn_index",
+    "named": true
+  },
+  {
+    "type": "env",
+    "named": false
+  },
+  {
+    "type": "f64",
+    "named": false
+  },
+  {
+    "type": "fan",
+    "named": false
+  },
+  {
+    "type": "ffi_directive",
+    "named": true
+  },
+  {
+    "type": "float_literal",
+    "named": true
+  },
+  {
+    "type": "flt",
+    "named": false
+  },
+  {
+    "type": "fo",
+    "named": false
+  },
+  {
+    "type": "gt",
+    "named": false
+  },
+  {
+    "type": "handle",
+    "named": false
+  },
+  {
+    "type": "hdr",
+    "named": false
+  },
+  {
+    "type": "http",
+    "named": false
+  },
+  {
+    "type": "identifier",
+    "named": true
+  },
+  {
+    "type": "int",
+    "named": false
+  },
+  {
+    "type": "int_literal",
+    "named": true
+  },
+  {
+    "type": "jn",
+    "named": false
+  },
+  {
+    "type": "jp",
+    "named": false
+  },
+  {
+    "type": "jpa",
+    "named": false
+  },
+  {
+    "type": "jpo",
+    "named": false
+  },
+  {
+    "type": "json",
+    "named": false
+  },
+  {
+    "type": "ju",
+    "named": false
+  },
+  {
+    "type": "lt",
+    "named": false
+  },
+  {
+    "type": "map",
+    "named": false
+  },
+  {
+    "type": "match",
+    "named": false
+  },
+  {
+    "type": "money",
+    "named": false
+  },
+  {
+    "type": "money_literal",
+    "named": true
+  },
+  {
+    "type": "money_operator",
+    "named": true
+  },
+  {
+    "type": "oe",
+    "named": false
+  },
+  {
+    "type": "ownership_operator",
+    "named": true
+  },
+  {
+    "type": "par",
+    "named": false
+  },
+  {
+    "type": "pmap",
+    "named": false
+  },
+  {
+    "type": "prefix_operator",
+    "named": true
+  },
+  {
+    "type": "raw_string",
+    "named": true
+  },
+  {
+    "type": "rt",
+    "named": false
+  },
+  {
+    "type": "sc",
+    "named": false
+  },
+  {
+    "type": "sf",
+    "named": false
+  },
+  {
+    "type": "shape_identifier",
+    "named": true
+  },
+  {
+    "type": "sl",
+    "named": false
+  },
+  {
+    "type": "sp",
+    "named": false
+  },
+  {
+    "type": "sr",
+    "named": false
+  },
+  {
+    "type": "srv",
+    "named": false
+  },
+  {
+    "type": "ss",
+    "named": false
+  },
+  {
+    "type": "str",
+    "named": false
+  },
+  {
+    "type": "string",
+    "named": true
+  },
+  {
+    "type": "tg",
+    "named": false
+  },
+  {
+    "type": "tn",
+    "named": false
+  },
+  {
+    "type": "tn+",
+    "named": false
+  },
+  {
+    "type": "tn-",
+    "named": false
+  },
+  {
+    "type": "tns",
+    "named": false
+  },
+  {
+    "type": "ts",
+    "named": false
+  },
+  {
+    "type": "type_name",
+    "named": true
+  },
+  {
+    "type": "tz",
+    "named": false
+  },
+  {
+    "type": "xor",
+    "named": false
+  }
+]
