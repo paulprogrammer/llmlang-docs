@@ -9,4 +9,4 @@ repository = "https://github.com/paulprogrammer/llmlang-docs"
 [grammars.llmlang]
 repository = "https://github.com/paulprogrammer/llmlang-docs"
 path = "editors/tree-sitter-llmlang"
-rev = "8858a0abe8ba7f606bbe437c079cd97d9c2bbb41"
+rev = "6867e79cf0fcce3d3be47f8d46ac1096023b1053"
