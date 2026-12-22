@@ -1,0 +1,11 @@
+Circuit 1: GHZ State (H q0 -> CNOT q0,q1 -> CNOT q1,q2)
+  |000>: amp=(0.7071, 0.0000i)  P=0.5000
+  |111>: amp=(0.7071, 0.0000i)  P=0.5000
+  total_prob=1.0000
+Circuit 2: Interference + Toffoli (H-Z-H q0, X q1, CCNOT q0,q1,q2)
+  |111>: amp=(1.0000, 0.0000i)  P=1.0000
+  total_prob=1.0000
+Circuit 3: Phase Entanglement (H q0 -> S q0 -> CNOT q0,q2)
+  |000>: amp=(0.7071, 0.0000i)  P=0.5000
+  |101>: amp=(0.0000, 0.7071i)  P=0.5000
+  total_prob=1.0000

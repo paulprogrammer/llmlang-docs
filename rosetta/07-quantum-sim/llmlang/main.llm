@@ -1,0 +1,179 @@
+// 07-quantum-sim in llmlang: 3-qubit statevector simulator (SoA f64 amplitudes).
+I io stdout
+I num to_money
+
+# StateVec re:f64 im:f64
+
+: qubit_mask:int q:int
+    match $ q 2
+        0 4
+        1 2
+        1
+
+: zero_loop:int sv:StateVec i:int
+    ? lt $ i 8
+        . S $ sv re $ i 0.0
+        . S $ sv im $ i 0.0
+        @2 zero_loop $ sv + $ i 1
+        0
+
+: init_zero:StateVec
+    L sv N StateVec 8
+    . @2 zero_loop $ sv 0
+    . S $ sv re 0 1.0
+    > sv
+
+: swap_amps:int sv:StateVec i:int j:int
+    L r0 G $ sv re $ i
+    L m0 G $ sv im $ i
+    L r1 G $ sv re $ j
+    L m1 G $ sv im $ j
+    . S $ sv re $ i $ r1
+    . S $ sv im $ i $ m1
+    . S $ sv re $ j $ r0
+    . S $ sv im $ j $ m0
+    0
+
+: x_loop:int sv:StateVec mask:int i:int
+    ? lt $ i 8
+        . ? = & $ i $ mask 0
+            @3 swap_amps $ sv $ i | $ i $ mask
+            0
+        @3 x_loop $ sv $ mask + $ i 1
+        0
+
+: gate_x:int sv:StateVec q:int
+    @3 x_loop $ sv @1 qubit_mask $ q 0
+
+: z_loop:int sv:StateVec mask:int i:int
+    ? lt $ i 8
+        . ? = & $ i $ mask 0
+            0
+            . S $ sv re $ i - 0.0 G $ sv re $ i
+            S $ sv im $ i - 0.0 G $ sv im $ i
+        @3 z_loop $ sv $ mask + $ i 1
+        0
+
+: gate_z:int sv:StateVec q:int
+    @3 z_loop $ sv @1 qubit_mask $ q 0
+
+: s_loop:int sv:StateVec mask:int i:int
+    ? lt $ i 8
+        . ? = & $ i $ mask 0
+            0
+            L r G $ sv re $ i
+            L m G $ sv im $ i
+            . S $ sv re $ i - 0.0 $ m
+            S $ sv im $ i $ r
+        @3 s_loop $ sv $ mask + $ i 1
+        0
+
+: gate_s:int sv:StateVec q:int
+    @3 s_loop $ sv @1 qubit_mask $ q 0
+
+: h_pair:int sv:StateVec i0:int i1:int
+    L inv 0.7071067811865476
+    L r0 G $ sv re $ i0
+    L m0 G $ sv im $ i0
+    L r1 G $ sv re $ i1
+    L m1 G $ sv im $ i1
+    . S $ sv re $ i0 * + $ r0 $ r1 $ inv
+    . S $ sv im $ i0 * + $ m0 $ m1 $ inv
+    . S $ sv re $ i1 * - $ r0 $ r1 $ inv
+    . S $ sv im $ i1 * - $ m0 $ m1 $ inv
+    0
+
+: h_loop:int sv:StateVec mask:int i:int
+    ? lt $ i 8
+        . ? = & $ i $ mask 0
+            @3 h_pair $ sv $ i | $ i $ mask
+            0
+        @3 h_loop $ sv $ mask + $ i 1
+        0
+
+: gate_h:int sv:StateVec q:int
+    @3 h_loop $ sv @1 qubit_mask $ q 0
+
+: cnot_loop:int sv:StateVec cmask:int tmask:int i:int
+    ? lt $ i 8
+        . ? = & $ i $ cmask 0
+            0
+            ? = & $ i $ tmask 0
+                @3 swap_amps $ sv $ i | $ i $ tmask
+                0
+        @4 cnot_loop $ sv $ cmask $ tmask + $ i 1
+        0
+
+: gate_cnot:int sv:StateVec ctrl:int target:int
+    @4 cnot_loop $ sv @1 qubit_mask $ ctrl @1 qubit_mask $ target 0
+
+: toffoli_loop:int sv:StateVec c1m:int c2m:int tm:int i:int
+    ? lt $ i 8
+        . ? = & $ i $ c1m 0
+            0
+            ? = & $ i $ c2m 0
+                0
+                ? = & $ i $ tm 0
+                    @3 swap_amps $ sv $ i | $ i $ tm
+                    0
+        @5 toffoli_loop $ sv $ c1m $ c2m $ tm + $ i 1
+        0
+
+: gate_toffoli:int sv:StateVec c1:int c2:int target:int
+    @5 toffoli_loop $ sv @1 qubit_mask $ c1 @1 qubit_mask $ c2 @1 qubit_mask $ target 0
+
+: ket_label:str i:int
+    match $ i 7
+        0 "|000>"
+        1 "|001>"
+        2 "|010>"
+        3 "|011>"
+        4 "|100>"
+        5 "|101>"
+        6 "|110>"
+        "|111>"
+
+: prob_at:f64 sv:StateVec i:int
+    L r G $ sv re $ i
+    L m G $ sv im $ i
+    + * $ r $ r * $ m $ m
+
+: fmt4:str x:f64
+    %str @1 to_money $ x
+
+: print_state_loop:f64 sv:StateVec i:int norm:f64
+    ? lt $ i 8
+        L p @2 prob_at $ sv $ i
+        . ? gt $ p 0.000001
+            ) @0 stdout sc "  " sc @1 ket_label $ i sc ": amp=(" sc @1 fmt4 G $ sv re $ i sc ", " sc @1 fmt4 G $ sv im $ i sc "i)  P=" sc @1 fmt4 $ p "\n"
+            0
+        @3 print_state_loop $ sv + $ i 1 + $ norm $ p
+        $ norm
+
+: print_circuit:int title:str sv:StateVec
+    . ) @0 stdout sc $ title "\n"
+    L total @3 print_state_loop $ sv 0 0.0
+    . ) @0 stdout sc "  total_prob=" sc @1 fmt4 $ total "\n"
+    0
+
+: main:int
+    L ghz @0 init_zero
+    . @2 gate_h $ ghz 0
+    . @3 gate_cnot $ ghz 0 1
+    . @3 gate_cnot $ ghz 1 2
+    . @2 print_circuit "Circuit 1: GHZ State (H q0 -> CNOT q0,q1 -> CNOT q1,q2)" $ ghz
+
+    L tof @0 init_zero
+    . @2 gate_h $ tof 0
+    . @2 gate_z $ tof 0
+    . @2 gate_h $ tof 0
+    . @2 gate_x $ tof 1
+    . @4 gate_toffoli $ tof 0 1 2
+    . @2 print_circuit "Circuit 2: Interference + Toffoli (H-Z-H q0, X q1, CCNOT q0,q1,q2)" $ tof
+
+    L ph @0 init_zero
+    . @2 gate_h $ ph 0
+    . @2 gate_s $ ph 0
+    . @3 gate_cnot $ ph 0 2
+    . @2 print_circuit "Circuit 3: Phase Entanglement (H q0 -> S q0 -> CNOT q0,q2)" $ ph
+    0
