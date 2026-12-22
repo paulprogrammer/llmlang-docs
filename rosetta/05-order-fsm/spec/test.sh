@@ -15,7 +15,14 @@ else
     LANGS=("${ALL_LANGS[@]}")
 fi
 
-now_ms() { date +%s%3N; }
+now_ms() {
+    local ts
+    ts="$(date +%s%3N 2>/dev/null || true)"
+    case "$ts" in
+        *[!0-9]*|"") python3 -c 'import time; print(time.time_ns() // 1_000_000)' ;;
+        *) printf "%s" "$ts" ;;
+    esac
+}
 
 fmt_ms() {
     if [ "$1" = "-" ]; then printf "%s" "-"; else printf "%d ms" "$1"; fi
@@ -30,7 +37,11 @@ file_bytes() {
 dir_bytes() {
     local real
     real="$(readlink -f "$1" 2>/dev/null || printf "%s" "$1")"
-    du -sb "$real" 2>/dev/null | awk '{print $1}'
+    if du -sb "$real" >/dev/null 2>&1; then
+        du -sb "$real" | awk '{print $1}'
+    else
+        python3 -c 'import os,sys; print(sum(os.path.getsize(os.path.join(r,f)) for r,_,fs in os.walk(sys.argv[1]) for f in fs if not os.path.islink(os.path.join(r,f))))' "$real"
+    fi
 }
 
 files_bytes() {
@@ -159,7 +170,8 @@ verify_lang() {
             ;;
         csharp)
             t0="$(now_ms)"
-            if ! dotnet build "$SERVICE_DIR/csharp/OrderFsm.csproj" -c Release -o "$WORK_DIR/cs_out" -p:BaseIntermediateOutputPath="$WORK_DIR/cs_obj/" --nologo -v quiet >"$build_log" 2>&1; then
+            cp -r "$SERVICE_DIR/csharp" "$WORK_DIR/cs_src"
+            if ! dotnet build "$WORK_DIR/cs_src/OrderFsm.csproj" -c Release -o "$WORK_DIR/cs_out"  --nologo -v quiet >"$build_log" 2>&1; then
                 cat "$build_log" >&2; FAIL=$((FAIL + 1)); return
             fi
             t1="$(now_ms)"; compile_ms=$((t1 - t0))

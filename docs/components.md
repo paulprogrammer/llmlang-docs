@@ -26,7 +26,7 @@ A component is a directory `lib/<id>/` with a `component.toml` manifest and a `<
 #### External Driver Registration (`-I`) & 3rd-Party Dynamic Plugins (`LlmDriverV1`)
 To add a custom component or database driver without recompiling `llmlang`, place `<id>/component.toml` + `<id>.llmi` in any directory passed via `-I`. Two mechanisms are supported:
 
-1. **Dynamic C ABI Shared Library (`plugin`):** Implement `LlmDriverV1` against [include/llmlang_driver.h](../include/llmlang_driver.h) and declare `plugin` in `component.toml`:
+1. **Dynamic C ABI Shared Library (`plugin`):** Implement `LlmDriverV1` against [include/llmlang_driver.h](https://github.com/paulprogrammer/llmlang/blob/main/include/llmlang_driver.h) and declare `plugin` in `component.toml`:
    ```toml
    name = "custom"
    plugin = "libllm_driver_custom.so"
@@ -41,7 +41,7 @@ To add a custom component or database driver without recompiling `llmlang`, plac
    implies_drivers = ["valkey", "redis"]
    ```
 
-When compiling, `llmlang components` scans manifests across `-I` paths in order (earlier `-I` wins when two directories define the same `name` or driver trigger) and links or auto-loads matching components whenever `connect "<driver>" ...` or `connect_binding "<driver>" ...` appears. Core runtime symbols are preserved against linker dead-code stripping via whole-archive flags in [llm-clang](../llm-clang) (`-Wl,--whole-archive` on Linux, `-Wl,-force_load` on macOS), while opt-in static plugin components register through generated constructors from `component.toml`'s `init` key; when selecting a static driver dynamically from `env`, import its `enabled` symbol explicitly (`I pg enabled`, `I sqlite enabled`, `I duckdb enabled`, `I store_gcs enabled`), or use `I db load_driver` / `LLM_DB_DRIVER_PATH` for dynamic 3P plugins.
+When compiling, `llmlang components` scans manifests across `-I` paths in order (earlier `-I` wins when two directories define the same `name` or driver trigger) and links or auto-loads matching components whenever `connect "<driver>" ...` or `connect_binding "<driver>" ...` appears. Core runtime symbols are preserved against linker dead-code stripping via whole-archive flags in [llm-clang](https://github.com/paulprogrammer/llmlang/blob/main/llm-clang) (`-Wl,--whole-archive` on Linux, `-Wl,-force_load` on macOS), while opt-in static plugin components register through generated constructors from `component.toml`'s `init` key; when selecting a static driver dynamically from `env`, import its `enabled` symbol explicitly (`I pg enabled`, `I sqlite enabled`, `I duckdb enabled`, `I store_gcs enabled`), or use `I db load_driver` / `LLM_DB_DRIVER_PATH` for dynamic 3P plugins.
 
 ### Builtin and implied components
 

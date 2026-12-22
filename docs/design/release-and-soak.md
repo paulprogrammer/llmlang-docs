@@ -46,7 +46,7 @@ GitHub Actions (`.github/workflows/release.yml`) triggers on pushed `v*` tags (o
 
 ## Part 2 — Sustained Multi-Hour Soak Qualification
 
-Use [tests/soak/run_soak.sh](../../tests/soak/run_soak.sh) and [tests/soak/soak_server.llm](../../tests/soak/soak_server.llm) to qualify sustained keep-alive HTTP, SQLite writes/reads + JSON serialization, forced-unwind panic recovery (`/panic` -> HTTP `500`), and graceful `SIGTERM` carrier drain.
+Use [tests/soak/run_soak.sh](https://github.com/paulprogrammer/llmlang/blob/main/tests/soak/run_soak.sh) and [tests/soak/soak_server.llm](https://github.com/paulprogrammer/llmlang/blob/main/tests/soak/soak_server.llm) to qualify sustained keep-alive HTTP, SQLite writes/reads + JSON serialization, forced-unwind panic recovery (`/panic` -> HTTP `500`), and graceful `SIGTERM` carrier drain.
 
 ### 2.1 Pre-Flight Checklist
 1. Build in release mode with toolchain environment exports:

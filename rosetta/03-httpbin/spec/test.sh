@@ -37,7 +37,12 @@ if [ "${#PAIRS[@]}" -eq 0 ]; then
 fi
 
 now_ms() {
-    date +%s%3N
+    local ts
+    ts="$(date +%s%3N 2>/dev/null || true)"
+    case "$ts" in
+        *[!0-9]*|"") python3 -c 'import time; print(time.time_ns() // 1_000_000)' ;;
+        *) printf "%s" "$ts" ;;
+    esac
 }
 
 fmt_ms() {
@@ -78,7 +83,11 @@ file_bytes() {
 dir_bytes() {
     local real
     real="$(readlink -f "$1" 2>/dev/null || printf "%s" "$1")"
-    du -sb "$real" 2>/dev/null | awk '{print $1}'
+    if du -sb "$real" >/dev/null 2>&1; then
+        du -sb "$real" | awk '{print $1}'
+    else
+        python3 -c 'import os,sys; print(sum(os.path.getsize(os.path.join(r,f)) for r,_,fs in os.walk(sys.argv[1]) for f in fs if not os.path.islink(os.path.join(r,f))))' "$real"
+    fi
 }
 
 files_bytes() {
@@ -239,8 +248,9 @@ build_lang() {
         csharp)
             command -v dotnet >/dev/null 2>&1 || { echo "dotnet not found on PATH" >"$build_log"; return 1; }
             t0="$(now_ms)"
-            if ! dotnet build "$SERVICE_DIR/csharp/Server/Server.csproj" -c Release -o "$WORK_DIR/cs_server" -p:BaseIntermediateOutputPath="$WORK_DIR/cs_srv_obj/" --nologo -v quiet >"$build_log" 2>&1 || \
-               ! dotnet build "$SERVICE_DIR/csharp/Client/Client.csproj" -c Release -o "$WORK_DIR/cs_client" -p:BaseIntermediateOutputPath="$WORK_DIR/cs_cli_obj/" --nologo -v quiet >>"$build_log" 2>&1; then
+            cp -r "$SERVICE_DIR/csharp" "$WORK_DIR/cs_src"
+            if ! dotnet build "$WORK_DIR/cs_src/Server/Server.csproj" -c Release -o "$WORK_DIR/cs_server" --nologo -v quiet >"$build_log" 2>&1 || \
+               ! dotnet build "$WORK_DIR/cs_src/Client/Client.csproj" -c Release -o "$WORK_DIR/cs_client" --nologo -v quiet >>"$build_log" 2>&1; then
                 return 1
             fi
             t1="$(now_ms)"

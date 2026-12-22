@@ -1,0 +1,22 @@
+# llmlang-docs
+
+> Public CC0 1.0 Universal documentation, standalone examples, and 6-language Rosetta service dataset (`llmlang`, Go, Python, Node.js, C#, Java) for `llmlang`, a statically typed, compiled programming language optimized for LLMs and coding agents.
+
+## Core Reference
+- [LLM Specification](./LLM_SPEC.md): Complete high-density language grammar, prefix-arity AST, affine ownership, static types, `par`/`fan`/`pmap` structured concurrency, `chan:<T>` bounded channels, `rt` HTTP routing, and built-in module signatures.
+- [Stability Contract](./STABILITY.md): Frozen `1.x` SemVer guarantees across grammar, `.llmi` interfaces, `component.toml`, diagnostics `E000`-`E032`, `LlmDriverV1`, and `llm-mcp`.
+- [Why llmlang?](./docs/why-llmlang.md): Technical benefits, comparison matrix, and honest trade-offs versus mainstream languages for LLM and coding-agent workflows.
+- [Frequently Asked Questions](./docs/faq.md): Self-contained, answer-first Q&A structured for LLM search and RAG retrieval.
+- [Diagnostics Reference](./docs/diagnostics.md): Complete `E000`-`E032` compiler diagnostic codes.
+
+## Guides
+- [Setup Guide](./docs/setup.md): Installing prebuilt release tarballs or building from source.
+- [User Guide](./docs/user-guide.md): File extensions (`.llm`, `.llmi`, `.llms`), CLI flags, CPU baselines, sanitizers, `money` vs `f64`, and testing.
+- [Component Libraries](./docs/components.md): Opt-in components (`fetch`, `tls`, `crypto`, `jose`, `multipart`, `spool`, `store`, `store_gcs`).
+- [Database Connectors](./docs/databases.md): SQLite, PostgreSQL, DuckDB, named SQL parameters (`:name`), row helpers (`insert`, `get`, `jn`), and Kubernetes Service Bindings.
+- [3P Driver SDK](./docs/driver-sdk.md): Dynamic `LlmDriverV1` C ABI database driver plugins.
+- [MCP Server Guide](./docs/mcp-guide.md): Using `llm-mcp` for AST navigation, structural search, pre-validated `patch_symbol`, and isolated `run_symbol_tests`.
+
+## Examples & Rosetta Corpus
+- [Standalone Examples](./examples/README.md): Focused `.llm` programs covering ownership, SoA, JSON, panic traps, structured concurrency (`par`), fixed-point `money`, and 3-qubit quantum simulation.
+- [Rosetta Dataset](./rosetta/README.md): Equivalent runnable services across `llmlang`, Go, Python, Node.js, C#, and Java with automated verification harnesses (`rosetta/run_all.sh`).

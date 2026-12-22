@@ -21,7 +21,7 @@ This document defines the Semantic Versioning (SemVer) compatibility promises gu
 - Assigned codes `E000` through `E032` keep their semantic meaning across `1.x` releases and are never repurposed or reassigned. Retired codes (such as `E020`) remain reserved. New minor releases may only add new codes (`E033+`).
 
 ### 1.4 3rd-Party Database Driver C ABI (`include/llmlang_driver.h`)
-- Public header [include/llmlang_driver.h](./include/llmlang_driver.h) (shipped in release bundles at `prebuilt/driver-sdk/llmlang_driver.h`).
+- Public header [include/llmlang_driver.h](https://github.com/paulprogrammer/llmlang/blob/main/include/llmlang_driver.h) (shipped in release bundles at `prebuilt/driver-sdk/llmlang_driver.h`).
 - Entry symbol `llm_db_driver_init_v1`, magic `LLM_DRIVER_ABI_MAGIC` (`0x4C445256`), `LLM_DRIVER_ABI_VERSION` (`1`), `LlmHostApiV1`, `LlmDriverV1`, `LlmParamsHandle`, `LlmRowsHandle`, and `LLM_SOA_COL_*` constants.
 - Binary compatibility within `abi_version = 1` relies on `struct_size` checks and append-only evolution. Additive fields would bump `abi_version` only while preserving `llm_db_driver_init_v1` compatibility.
 
@@ -49,4 +49,4 @@ The following surfaces may change in any patch or minor release without breaking
 - Exact wordings inside diagnostic explanations (as long as the `E0XX` code and structured prefix hold).
 - Experimental or post-1.0 enhancements tracked in `TODO.md` (e.g., key-value/document drivers #28, automatic compute hoisting #27, enum/AST boxing #33).
 
-Automated contract checks enforcing these invariants live in [tests/compiler/stability_contract.rs](./tests/compiler/stability_contract.rs).
+Automated contract checks enforcing these invariants live in [tests/compiler/stability_contract.rs](https://github.com/paulprogrammer/llmlang/blob/main/tests/compiler/stability_contract.rs).
