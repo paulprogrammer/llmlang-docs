@@ -111,6 +111,7 @@ I http fetch           // method url headers body -> "<status>\n<body>" ("" on t
   L status ss $ res 0 $ nl
   L body ss $ res + $ nl 1 - sl $ res + $ nl 1
   ```
+* **Default SSRF protection (v1.1.0+):** `lib/fetch` blocks loopback (`127.0.0.0/8`, `::1`), RFC 1918 private ranges, CGNAT, link-local (`169.254.169.254`), IPv4-mapped IPv6, NAT64, and 6to4 addresses by default during DNS resolution and TCP connect. For local development or internal service meshes, opt out via `LLM_FETCH_ALLOW_PRIVATE_NET=1` or an allowlist in `LLM_FETCH_ALLOW_HOSTS`.
 * **Nonblocking Keep-Alive Pooling:** Each carrier thread owns a thread-local `ureq::Agent` over `TaskTcpStream` + OpenSSL 3 with configured idle pool limits (`32` total idle connections, `8` per host, `60s` max idle age) and `HEAD` response draining so TCP/TLS connections are reused across sequential requests without cross-carrier lock contention. Default response body cap is `64 MiB` (`DEFAULT_MAX_RESPONSE`).
 
 ### 2b. `tls` and `crypto`: Server TLS & EVP Cryptography (Rust, OpenSSL 3)
@@ -139,7 +140,7 @@ Only ES256 and RS256 are accepted. `kid` is required; `iss` and `aud` must match
 
 Keys come from the JWK set and are checked before use: EC keys must be P-256 points on the curve, RSA keys 2048 to 8192 bits. ES256 signatures must use the RFC 7518 raw form; DER-encoded signatures are refused. All cryptography goes through OpenSSL 3 EVP, so the FIPS provider covers it (`tests/integration/run_fips_check.sh`).
 
-`lib/jwt.llm` is a deprecated wrapper over `jose` legacy entry points and prints a one-time warning.
+Legacy `jose_legacy_*` entry points and the `lib/jwt.llm` wrapper are disabled/removed by default; rebuild `llm-jose` with the `legacy-jwt` Cargo feature only if migrating old callers.
 
 ## 4. `spool`: Managed Upload Files (Rust)
 

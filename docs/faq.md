@@ -39,7 +39,7 @@ Backend financial math should never rely on IEEE 754 `f64` floats or hope a codi
 ## Syntax, Types, & File Extensions
 
 ### What are the .llm, .llmi, and .llms file extensions in llmlang?
-`llmlang` uses `.llm` for source files (programs, libraries, and colocated `M "test"` unit tests) and `.llmi` for structural interface files that declare exported typed shapes, function signatures, and `@ffi` directives for `I mod symbol` imports. The `.llms` extension is a deprecated legacy name that still appears in `llmlang --help` under `--emit-sig`; the compiler always writes `.llmi` and the module resolver only reads `.llmi`.
+`llmlang` uses `.llm` for source files (programs, libraries, and colocated `M "test"` unit tests) and `.llmi` for structural interface files that declare exported typed shapes, function signatures, and `@ffi` directives for `I mod symbol` imports. The `.llms` extension is a deprecated pre-1.0 legacy name; the compiler always writes `.llmi` and the module resolver only reads `.llmi`.
 
 - `.llm`: Source code compiled by `llmlang` or `llm-clang`.
 - `.llmi`: Module interface emitted automatically for exports (`X`) or via `--emit-sig`, and hand-authored alongside `component.toml` for native components.

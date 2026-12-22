@@ -85,7 +85,7 @@ the compiler emits
   ```json
   {"type":"about:blank","title":"Unauthorized","status":401,"detail":"missing API key","instance":"/expenses/EXP-7"}
   ```
-  `status` comes from the per-task error when in 400–599, else `403`; `title` is the standard HTTP reason phrase; `detail` is the per-task error message (defaulting to `"unauthorized"` for 401 or `"forbidden"` otherwise); `instance` is the request path with any query string stripped.
+  `status` comes from the per-task error when in 400–599, else `403`; `title` is the standard HTTP reason phrase; `detail` is redacted to a generic reason (`"unauthorized"` for 401, `"forbidden"` for 403, etc.) in `v1.1.0+` while the internal per-task error message is logged to `stderr` (use `M "deny"` or `set_guard_deny` when exposing custom error details); `instance` is the request path with any query string stripped.
 * Custom denials: attach `M "deny" "fn"` on a guarded handler to emit `@1 fn > req` instead of `@1 guard_deny > req`, or call `@1 set_guard_deny fn` (`I http set_guard_deny`, pass `0` to reset) to install a process-wide default deny hook invoked by `guard_deny`. A deny function takes `req:handle` (arity 1), can inspect `@0 code`, `@0 msg`, headers, and `@2 ctx_{str,int,bytes,handle} $ req "..."`, and replies with `@4 reply > req ...` (for custom `type` URIs, extension fields, `WWW-Authenticate` headers, or `text/plain`). Calling `@1 guard_deny > req` from inside the global hook falls back to the built-in RFC 9457 responder without recursing.
 * Route parameters other than `req` are passed borrowed (`$`), so both branches leave them in the same state (E009) and the inner handler gets its own reference.
 * Guards run in order and stop at the first denial.

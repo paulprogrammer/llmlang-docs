@@ -2,7 +2,7 @@
 [TOKEN_OPTIMIZED: HIGH_DENSITY]
 
 ## 1. Syntax & Grammar
-* **Files & Extensions:** `.llm` (source, libraries, colocated `M "test"` tests), `.llmi` (module interface / structural signatures emitted on export or `--emit-sig` and resolved by `I mod sym`; also hand-authored with `@ffi` for native components alongside `component.toml`), `.llms` (legacy name for signature files still shown in `--help` for `--emit-sig`; compiler emits and resolves `.llmi` only), `.o` (compiled object), `.ll` (emitted LLVM IR via `-S`/`--emit-ir`).
+* **Files & Extensions:** `.llm` (source, libraries, colocated `M "test"` tests), `.llmi` (module interface / structural signatures emitted on export or `--emit-sig` and resolved by `I mod sym`; also hand-authored with `@ffi` for native components alongside `component.toml`), `.llms` (pre-1.0 legacy name; compiler emits and resolves `.llmi` only), `.o` (compiled object), `.ll` (emitted LLVM IR via `-S`/`--emit-ir`).
 * **Form:** Prefix-arity AST.
 * **Tokens:** Single-char ASCII and short keywords.
 * **Comments:** `//` (Line comment only; no `/* */`).

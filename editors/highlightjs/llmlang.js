@@ -11,7 +11,7 @@ export default function llmlang(hljs) {
   const CONTROL_KEYWORDS = "match map flt jn rt";
   const BUILTINS =
     "http srv hdr env fo jp jpo jpa ju oe sl sc ss sf sr sp tn tns tz tg ts str gt lt xor";
-  const TYPES = "int money f64 bool str bytes json handle";
+  const TYPES = "int money f64 bool str bytes json handle fn";
 
   return {
     name: "llmlang",
@@ -59,7 +59,7 @@ export default function llmlang(hljs) {
       },
       {
         scope: "type",
-        match: /:(?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|[A-Z][A-Za-z0-9_]*)\b/,
+        match: /:(?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|fn|[A-Z][A-Za-z0-9_]*)\b/,
       },
       {
         scope: "operator",

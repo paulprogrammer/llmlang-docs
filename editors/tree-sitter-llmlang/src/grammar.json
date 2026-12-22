@@ -289,7 +289,7 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "(?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|[A-Z][A-Za-z0-9_]*)"
+        "value": "(?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|fn|[A-Z][A-Za-z0-9_]*)"
       }
     },
     "upper_keyword": {
@@ -544,6 +544,10 @@
         {
           "type": "STRING",
           "value": "handle"
+        },
+        {
+          "type": "STRING",
+          "value": "fn"
         }
       ]
     },

@@ -38,7 +38,7 @@ Instead of generic text embeddings, `llm-mcp` generates **Structural Fingerprint
 
 ## Running the Server
 
-The server communicates over **stdio** and is designed to be used by an MCP client (like Claude Desktop or a custom IDE integration).
+The server communicates over **stdio** and is designed to be used by an MCP client (like Claude Desktop or a custom IDE integration). As of `v1.1.0`, `llm-mcp` confines file operations to the current working directory (`cwd`) by default; pass `--allow-unconfined` or set `LLM_MCP_ALLOW_UNCONFINED=1` to opt out.
 
 ```bash
 # Build the server alone, without the code generator (no inkwell or LLVM;

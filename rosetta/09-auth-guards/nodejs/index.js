@@ -22,7 +22,7 @@ function authGuard(req, res, path) {
   const key = req.headers["x-api-key"] || "";
   if (key === "key-clerk") return { user: "alice", role: "clerk" };
   if (key === "key-approver") return { user: "bob", role: "approver" };
-  sendProblem(res, 401, "missing or invalid API key", path);
+  sendProblem(res, 401, "unauthorized", path);
   return null;
 }
 
@@ -42,7 +42,7 @@ const server = http.createServer((req, res) => {
     const ctx = authGuard(req, res, path);
     if (!ctx) return;
     if (ctx.role !== "approver") {
-      return sendProblem(res, 403, "requires role approver", path);
+      return sendProblem(res, 403, "forbidden", path);
     }
     const id = path.slice("/expenses/".length, -"/approve".length);
     return sendJson(res, 200, { approved: id, by: ctx.user });

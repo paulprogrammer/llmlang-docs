@@ -29,7 +29,7 @@ public class Main {
         String key = ex.getRequestHeaders().getFirst("X-API-Key");
         if ("key-clerk".equals(key)) return new Principal("alice", "clerk");
         if ("key-approver".equals(key)) return new Principal("bob", "approver");
-        sendProblem(ex, 401, "missing or invalid API key", path);
+        sendProblem(ex, 401, "unauthorized", path);
         return null;
     }
 
@@ -53,7 +53,7 @@ public class Main {
                 Principal p = auth(ex, path);
                 if (p == null) return;
                 if (!p.role().equals("approver")) {
-                    sendProblem(ex, 403, "requires role approver", path);
+                    sendProblem(ex, 403, "forbidden", path);
                     return;
                 }
                 String id = path.substring("/expenses/".length(), path.length() - "/approve".length());

@@ -25,7 +25,7 @@ The `llmlang` compiler and runtime live in the separate [llmlang repository](htt
 | --- | --- |
 | `.llm` | `llmlang` source files (executables, libraries, and colocated `M "test"` unit tests). |
 | `.llmi` | `llmlang` interface files holding exported typed shapes, function signatures, and `@ffi` directives for `I mod symbol` imports. Emitted automatically for modules with exports (`X`) or via `--emit-sig`. |
-| `.llms` | Legacy name for structural signature files (still printed in `llmlang --help` under `--emit-sig`). The compiler always writes and resolves `.llmi`. |
+| `.llms` | Pre-1.0 legacy name for structural signature files. The compiler always writes and resolves `.llmi`. |
 | `component.toml` | Component manifest paired with `<id>.llmi` for opt-in native components and 3rd-party plugins. |
 | `.o` / `.ll` | Compiled native object files (`-c` / `-o`) and textual LLVM IR (`-S` / `--emit-ir`). |
 

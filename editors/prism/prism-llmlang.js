@@ -38,7 +38,7 @@
       },
     },
     "type-annotation": {
-      pattern: /:(?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|[A-Z][A-Za-z0-9_]*)\b/,
+      pattern: /:(?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|fn|[A-Z][A-Za-z0-9_]*)\b/,
       inside: {
         punctuation: /:/,
         "class-name": /[A-Za-z_][A-Za-z0-9_]*/,
@@ -65,7 +65,7 @@
       /\b(?:[NGSMXLIR]|par|fan|pmap|chan|csend_to|csend|crecv_to|crecv|cclose|match|map|flt|jn|rt)\b/,
     builtin:
       /\b(?:tn[+-]|http|srv|hdr|env|fo|jpo|jpa|jp|ju|oe|sl|sc|ss|sf|sr|sp|tns|tn|tz|tg|ts|str|gt|lt|xor)\b/,
-    "class-name": /\b(?:int|money|f64|bool|str|bytes|json|handle)\b/,
+    "class-name": /\b(?:int|money|f64|bool|str|bytes|json|handle|fn)\b/,
     operator: /->|(?<![A-Za-z0-9_])[>$~](?=\s)|(?:^|\s)[+\-*/=<&|?!^`.():#](?=\s|$)/,
   };
 

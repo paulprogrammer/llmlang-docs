@@ -31,7 +31,7 @@ syn keyword llmBuiltin http srv hdr env fo jp jpo jpa ju oe sl sc ss sf sr sp tn
 syn match llmBuiltin "\<tn[+-]"
 
 " Built-in static types
-syn keyword llmType int money f64 bool str bytes json handle
+syn keyword llmType int money f64 bool str bytes json handle fn
 
 " Typed annotations (name:type, : fn:type, # Shape)
 syn match llmFuncDef /\(^\|\s\):\s\+[A-Za-z_][A-Za-z0-9_]*:[A-Za-z0-9_:]\+/ contains=llmType

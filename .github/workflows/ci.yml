@@ -15,12 +15,12 @@ jobs:
       - name: Check relative markdown links
         run: ./rosetta/run_all.sh --links-only
 
-      - name: Install llmlang v1.0.0 release tarball
+      - name: Install llmlang v1.1.0 release tarball
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq clang libssl-dev libsqlite3-dev pkg-config
           mkdir -p "$HOME/.local/share/llmlang"
-          curl -fsSL https://github.com/paulprogrammer/llmlang/releases/download/v1.0.0/llmlang-linux-x86_64.tar.gz \
+          curl -fsSL https://github.com/paulprogrammer/llmlang/releases/download/v1.1.0/llmlang-linux-x86_64.tar.gz \
             | tar -xz -C "$HOME/.local/share/llmlang"
           if [ -d "$HOME/.local/share/llmlang/llmlang-linux-x86_64" ]; then
             echo "$HOME/.local/share/llmlang/llmlang-linux-x86_64" >> "$GITHUB_PATH"

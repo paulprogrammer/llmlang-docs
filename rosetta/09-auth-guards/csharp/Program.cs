@@ -30,7 +30,7 @@ static (string User, string Role)? Auth(HttpListenerRequest req, HttpListenerRes
 
 static (string User, string Role)? FailAuth(HttpListenerResponse res, string path)
 {
-    WriteProblem(res, 401, "missing or invalid API key", path);
+    WriteProblem(res, 401, "unauthorized", path);
     return null;
 }
 
@@ -65,7 +65,7 @@ while (true)
         if (user is null) continue;
         if (user.Value.Role != "approver")
         {
-            WriteProblem(res, 403, "requires role approver", path);
+            WriteProblem(res, 403, "forbidden", path);
             continue;
         }
         var id = path["/expenses/".Length..^"/approve".Length];

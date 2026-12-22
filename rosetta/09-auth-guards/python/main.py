@@ -36,7 +36,7 @@ class GuardHandler(BaseHTTPRequestHandler):
             return ("alice", "clerk")
         if key == "key-approver":
             return ("bob", "approver")
-        self._problem(401, "missing or invalid API key", path)
+        self._problem(401, "unauthorized", path)
         return None
 
     def do_GET(self) -> None:
@@ -58,7 +58,7 @@ class GuardHandler(BaseHTTPRequestHandler):
             if ctx is None:
                 return
             if ctx[1] != "approver":
-                self._problem(403, "requires role approver", path)
+                self._problem(403, "forbidden", path)
                 return
             exp_id = path[len("/expenses/") : -len("/approve")]
             self._send_json(200, {"approved": exp_id, "by": ctx[0]})

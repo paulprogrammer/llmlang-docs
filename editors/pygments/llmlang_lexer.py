@@ -41,7 +41,7 @@ class LlmLangLexer(RegexLexer):
                 bygroups(Operator, Text.Whitespace, Name.Class),
             ),
             (
-                r"([A-Za-z_][A-Za-z0-9_]*)(:)((?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|[A-Z][A-Za-z0-9_]*))\b",
+                r"([A-Za-z_][A-Za-z0-9_]*)(:)((?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|fn|[A-Z][A-Za-z0-9_]*))\b",
                 bygroups(Name.Variable, Punctuation, Keyword.Type),
             ),
             (r"%(?:str|[+\-*/])", Operator),
@@ -118,7 +118,7 @@ class LlmLangLexer(RegexLexer):
             ),
             (
                 words(
-                    ("int", "money", "f64", "bool", "str", "bytes", "json", "handle"),
+                    ("int", "money", "f64", "bool", "str", "bytes", "json", "handle", "fn"),
                     suffix=r"\b",
                 ),
                 Keyword.Type,

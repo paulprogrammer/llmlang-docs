@@ -24,6 +24,8 @@ An `httpbin`-style HTTP inspection service paired with an automated HTTP client 
 
 Executes 12 HTTP requests verifying every endpoint above (including `201`, `418`, `404`, header reflection, `POST`/`PUT` body echo and length, Base64 decoding, and dynamic path parameters). Prints `OK 12/12\n` to `stdout` and exits `0` on full pass; writes diagnostics to `stderr` and exits non-zero on any failure.
 
+*(Note: As of `llmlang 1.1.0`, `lib/fetch` blocks loopback and private-network addresses by default for SSRF protection; `spec/test.sh` sets `LLM_FETCH_ALLOW_PRIVATE_NET=1` when invoking the local `llmlang` client against `127.0.0.1`.)*
+
 ## Shared Assets (`./spec/`)
 
 - [spec/expected_stdout.txt](./spec/expected_stdout.txt): Exact expected client stdout (`OK 12/12\n`).

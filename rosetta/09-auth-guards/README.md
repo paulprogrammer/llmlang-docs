@@ -8,10 +8,10 @@ Composable HTTP authentication and role-authorization middleware with RFC 9457 (
 1. **`auth`**: Reads `X-API-Key`:
    - `"key-clerk"` -> sets `user="alice"`, `role="clerk"`.
    - `"key-approver"` -> sets `user="bob"`, `role="approver"`.
-   - Otherwise -> `401`, `Content-Type: application/problem+json`, `{"type":"about:blank","title":"Unauthorized","status":401,"detail":"missing or invalid API key","instance":"<path>"}`.
+   - Otherwise -> `401`, `Content-Type: application/problem+json`, `{"type":"about:blank","title":"Unauthorized","status":401,"detail":"unauthorized","instance":"<path>"}` (internal details are redacted from the wire response per `llmlang 1.1.0` default guard hardening).
 2. **`role:<required>`**: Reads `role` from request context:
    - Matches `<required>` -> allows.
-   - Otherwise -> `403`, `Content-Type: application/problem+json`, `{"type":"about:blank","title":"Forbidden","status":403,"detail":"requires role <required>","instance":"<path>"}`.
+   - Otherwise -> `403`, `Content-Type: application/problem+json`, `{"type":"about:blank","title":"Forbidden","status":403,"detail":"forbidden","instance":"<path>"}`.
 
 ### Routes
 - `GET /readyz` (public) -> `200`, `{"status":"ready"}`

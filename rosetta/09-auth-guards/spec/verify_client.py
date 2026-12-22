@@ -27,7 +27,7 @@ def main() -> None:
     # 1. Missing API key -> 401 RFC 9457
     st, ct, body = req("GET", f"{base}/me")
     j = json.loads(body)
-    if st != 401 or "application/problem+json" not in ct or j.get("status") != 401 or j.get("instance") != "/me" or j.get("detail") != "missing or invalid API key":
+    if st != 401 or "application/problem+json" not in ct or j.get("status") != 401 or j.get("instance") != "/me" or j.get("detail") != "unauthorized":
         fail(f"1 missing key: st={st} ct={ct} body={body}")
 
     # 2. Invalid API key -> 401 RFC 9457
@@ -45,7 +45,7 @@ def main() -> None:
     # 4. Clerk on /expenses/EXP-7/approve -> 403 RFC 9457
     st, ct, body = req("POST", f"{base}/expenses/EXP-7/approve", {"X-API-Key": "key-clerk"})
     j = json.loads(body)
-    if st != 403 or "application/problem+json" not in ct or j.get("status") != 403 or j.get("detail") != "requires role approver" or j.get("instance") != "/expenses/EXP-7/approve":
+    if st != 403 or "application/problem+json" not in ct or j.get("status") != 403 or j.get("detail") != "forbidden" or j.get("instance") != "/expenses/EXP-7/approve":
         fail(f"4 clerk approve: st={st} ct={ct} body={body}")
 
     # 5. Approver on /me -> 200

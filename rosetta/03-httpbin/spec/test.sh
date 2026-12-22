@@ -298,7 +298,7 @@ start_server() {
 run_client() {
     local lang="$1" base_url="$2" out_file="$3" err_file="$4" ms_file="$5"
     case "$lang" in
-        llmlang) time_exec "$out_file" "$err_file" "$ms_file" env BASE_URL="$base_url" "$WORK_DIR/llmlang_client" ;;
+        llmlang) time_exec "$out_file" "$err_file" "$ms_file" env LLM_FETCH_ALLOW_PRIVATE_NET=1 BASE_URL="$base_url" "$WORK_DIR/llmlang_client" ;;
         go)      time_exec "$out_file" "$err_file" "$ms_file" env BASE_URL="$base_url" "$WORK_DIR/go_client" ;;
         python)  time_exec "$out_file" "$err_file" "$ms_file" env BASE_URL="$base_url" python3 "$SERVICE_DIR/python/client.py" ;;
         nodejs)  time_exec "$out_file" "$err_file" "$ms_file" env BASE_URL="$base_url" node "$SERVICE_DIR/nodejs/client.js" ;;

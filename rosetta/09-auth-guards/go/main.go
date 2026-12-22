@@ -41,7 +41,7 @@ func authGuard(next http.Handler) http.Handler {
 		case "key-approver":
 			user, role = "bob", "approver"
 		default:
-			writeProblem(w, http.StatusUnauthorized, "missing or invalid API key", r.URL.Path)
+			writeProblem(w, http.StatusUnauthorized, "unauthorized", r.URL.Path)
 			return
 		}
 		ctx := context.WithValue(r.Context(), ctxUser, user)
@@ -54,7 +54,7 @@ func roleGuard(wanted string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		role, _ := r.Context().Value(ctxRole).(string)
 		if role != wanted {
-			writeProblem(w, http.StatusForbidden, "requires role "+wanted, r.URL.Path)
+			writeProblem(w, http.StatusForbidden, "forbidden", r.URL.Path)
 			return
 		}
 		next.ServeHTTP(w, r)

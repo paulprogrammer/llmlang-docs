@@ -68,7 +68,7 @@ module.exports = grammar({
 
     type_name: (_) =>
       token(
-        /(?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|[A-Z][A-Za-z0-9_]*)/
+        /(?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|fn|[A-Z][A-Za-z0-9_]*)/
       ),
 
     upper_keyword: (_) => choice("N", "G", "S", "M", "X", "L", "I", "R"),
@@ -120,7 +120,7 @@ module.exports = grammar({
       ),
 
     primitive_type: (_) =>
-      choice("int", "money", "f64", "bool", "bytes", "json", "handle"),
+      choice("int", "money", "f64", "bool", "bytes", "json", "handle", "fn"),
 
     ownership_operator: (_) => token(choice(">", "$", "~")),
 
