@@ -1,3 +1,4 @@
+// Prompt: Run a 3-stage concurrent producer-transformer-consumer pipeline over bounded typed FIFO channels and print the aggregated summary.
 // 08-bounded-channel in llmlang: 3-stage concurrent pipeline over typed bounded FIFO channels.
 I io stdout
 I err code
@@ -6,21 +7,25 @@ I err code
 # Result seq:int net:int
 # Summary count:int sum_seq:int sum_net:int
 
+// Prompt: Return the integer remainder of a divided by b; division by zero is undefined.
 : mod:int a:int b:int
     - $ a * / $ a $ b $ b
 
+// Prompt: Return a single Job record populated with seq and a deterministic amount.
 : make_job:Job seq:int
     L j N Job 1
     . S $ j seq 0 $ seq
     . S $ j amount 0 + 100 @2 mod * $ seq 37 900
     > j
 
+// Prompt: Return a single Result record populated with seq and net.
 : make_result:Result seq:int net:int
     L r N Result 1
     . S $ r seq 0 $ seq
     . S $ r net 0 $ net
     > r
 
+// Prompt: Send Job records for seq through max_n onto q1, close q1 once seq exceeds max_n, and return max_n.
 : producer:int q1:chan:Job seq:int max_n:int
     ? lt $ max_n $ seq
         . cclose > q1
@@ -28,6 +33,7 @@ I err code
         . csend $ q1 @1 make_job $ seq
         @3 producer > q1 + $ seq 1 $ max_n
 
+// Prompt: Read Jobs from q1, send transformed Results to q2, and close q2 returning 0 when q1 signals closed (error code 410).
 : transformer:int q1:chan:Job q2:chan:Result
     L j crecv $ q1
     ? = @0 code 410
@@ -41,6 +47,7 @@ I err code
         . csend $ q2 @2 make_result $ seq $ net
         @2 transformer $ q1 $ q2
 
+// Prompt: Accumulate Result records from q2 into out until q2 signals closed (error code 410), returning 0.
 : consumer_loop:int q2:chan:Result out:Summary
     L r crecv $ q2
     ? = @0 code 410
@@ -50,6 +57,7 @@ I err code
         . S $ out sum_net 0 + G $ out sum_net 0 G $ r net 0
         @2 consumer_loop $ q2 $ out
 
+// Prompt: Drain all Results from q2 into a newly initialized Summary record and return it.
 : consumer:Summary q2:chan:Result
     L out N Summary 1
     . S $ out count 0 0
@@ -58,6 +66,7 @@ I err code
     . @2 consumer_loop > q2 $ out
     > out
 
+// Prompt: Execute the 3-stage bounded-channel pipeline for 5,000 jobs, print the summary to stdout, and return 0.
 : main:int
     L q1 chan Job 16
     L q2 chan Result 16

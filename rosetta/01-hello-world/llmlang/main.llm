@@ -1,5 +1,7 @@
+// Prompt: Print "Hello, world!" to stdout and exit with status 0.
 I io stdout
 
+// Prompt: Write "Hello, world!\n" to stdout and return 0.
 : main:int
     . ) @0 stdout "Hello, world!\n"
     0

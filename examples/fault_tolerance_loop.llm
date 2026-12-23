@@ -1,10 +1,13 @@
+// Prompt: Demonstrate recovering from a panic inside a recursive loop and printing each iteration's value.
 I io stdout
 
+// Prompt: Return i, or panic with an error message when i equals 3.
 : risky:int i:int
     ? = $ i 3
         . ! "Failure at 3" $ i
         $ i
 
+// Prompt: Print recovered values from risky for each integer from i up to 4 (falling back to 0 on panic), and return 0 when i reaches 5 or greater.
 : loop:int i:int
     ? < $ i 5
         L res ^
@@ -14,5 +17,6 @@ I io stdout
             @ loop + $ i 1
         0
 
+// Prompt: Run the fault-tolerant loop starting at 0 and return 0.
 : main:int
     @ loop 0

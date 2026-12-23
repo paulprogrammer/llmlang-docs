@@ -1,9 +1,11 @@
+// Prompt: Check for the API_KEY environment variable and print either the found key to stdout or an error to stderr.
 // env_access.llm
 // Demonstrates native environment access via env
 
 I io stdout
 I io stderr
 
+// Prompt: Print the API_KEY environment variable to stdout if non-empty, or print an error to stderr if unset or empty, returning the write result.
 : main:int
     L api_key env "API_KEY"
     ? sl $ api_key

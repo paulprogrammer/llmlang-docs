@@ -1,15 +1,18 @@
+// Prompt: Demonstrate string splitting, searching, length calculation, and regex email validation.
 // string_utils.llm
 // Demonstrates the full string manipulation suite
 
 I io stdout
 I io stderr
 
+// Prompt: Validate email against an email regex, log validity to stdout or invalidity to stderr, and return the original email string.
 : check_email:str email:str
     . ? sr $ ^0 "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
             ) @0 stdout sc $ ^0 " is a valid email.\n"
             ) @0 stderr sc $ ^0 " is INVALID.\n"
       > ^0
 
+// Prompt: Run string splitting, substring search, length, and email validation examples, print the results, and return 0.
 : main:int
     L s "User:paul programmer:1234"
     L user sp $ ^0 ":" 0

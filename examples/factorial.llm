@@ -1,3 +1,4 @@
+// Prompt: Return the recursive factorial of n, or 0 when n is 0.
 // Factorial Recursive
 // Uses: Branching Recursion Move Borrow
 // Logic: fact n

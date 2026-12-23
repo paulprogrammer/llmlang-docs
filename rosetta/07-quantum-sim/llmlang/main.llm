@@ -1,15 +1,18 @@
+// Prompt: Simulate three 3-qubit quantum circuits (GHZ, interference + Toffoli, and phase entanglement) and print nonzero state amplitudes and probabilities.
 // 07-quantum-sim in llmlang: 3-qubit statevector simulator (SoA f64 amplitudes).
 I io stdout
 I num to_money
 
 # StateVec re:f64 im:f64
 
+// Prompt: Return the bitmask for qubit index q (0 -> 4, 1 -> 2), defaulting to 1 for any other index.
 : qubit_mask:int q:int
     match $ q 2
         0 4
         1 2
         1
 
+// Prompt: Zero all real and imaginary amplitudes in sv from index i through 7 and return 0, or return 0 immediately if i >= 8.
 : zero_loop:int sv:StateVec i:int
     ? lt $ i 8
         . S $ sv re $ i 0.0
@@ -17,12 +20,14 @@ I num to_money
         @2 zero_loop $ sv + $ i 1
         0
 
+// Prompt: Return a newly allocated 3-qubit StateVec initialized to the |000> basis state.
 : init_zero:StateVec
     L sv N StateVec 8
     . @2 zero_loop $ sv 0
     . S $ sv re 0 1.0
     > sv
 
+// Prompt: Swap the complex amplitudes at basis indices i and j in sv and return 0.
 : swap_amps:int sv:StateVec i:int j:int
     L r0 G $ sv re $ i
     L m0 G $ sv im $ i
@@ -34,6 +39,7 @@ I num to_money
     . S $ sv im $ j $ m0
     0
 
+// Prompt: Apply a Pauli-X bit-flip across basis pairs for mask starting at index i and return 0, or return 0 immediately if i >= 8.
 : x_loop:int sv:StateVec mask:int i:int
     ? lt $ i 8
         . ? = & $ i $ mask 0
@@ -42,9 +48,11 @@ I num to_money
         @3 x_loop $ sv $ mask + $ i 1
         0
 
+// Prompt: Apply the Pauli-X gate to qubit q in sv and return 0.
 : gate_x:int sv:StateVec q:int
     @3 x_loop $ sv @1 qubit_mask $ q 0
 
+// Prompt: Negate amplitudes where basis index i has mask set from i through 7 and return 0, or return 0 immediately if i >= 8.
 : z_loop:int sv:StateVec mask:int i:int
     ? lt $ i 8
         . ? = & $ i $ mask 0
@@ -54,9 +62,11 @@ I num to_money
         @3 z_loop $ sv $ mask + $ i 1
         0
 
+// Prompt: Apply the Pauli-Z phase-flip gate to qubit q in sv and return 0.
 : gate_z:int sv:StateVec q:int
     @3 z_loop $ sv @1 qubit_mask $ q 0
 
+// Prompt: Multiply amplitudes by i where basis index i has mask set from i through 7 and return 0, or return 0 immediately if i >= 8.
 : s_loop:int sv:StateVec mask:int i:int
     ? lt $ i 8
         . ? = & $ i $ mask 0
@@ -68,9 +78,11 @@ I num to_money
         @3 s_loop $ sv $ mask + $ i 1
         0
 
+// Prompt: Apply the S (pi/2 phase) gate to qubit q in sv and return 0.
 : gate_s:int sv:StateVec q:int
     @3 s_loop $ sv @1 qubit_mask $ q 0
 
+// Prompt: Apply the Hadamard 2x2 butterfly transform to basis amplitude pair (i0, i1) in sv and return 0.
 : h_pair:int sv:StateVec i0:int i1:int
     L inv 0.7071067811865476
     L r0 G $ sv re $ i0
@@ -83,6 +95,7 @@ I num to_money
     . S $ sv im $ i1 * - $ m0 $ m1 $ inv
     0
 
+// Prompt: Apply the Hadamard transform across basis pairs for mask starting at index i and return 0, or return 0 immediately if i >= 8.
 : h_loop:int sv:StateVec mask:int i:int
     ? lt $ i 8
         . ? = & $ i $ mask 0
@@ -91,9 +104,11 @@ I num to_money
         @3 h_loop $ sv $ mask + $ i 1
         0
 
+// Prompt: Apply the Hadamard gate to qubit q in sv and return 0.
 : gate_h:int sv:StateVec q:int
     @3 h_loop $ sv @1 qubit_mask $ q 0
 
+// Prompt: Swap target-qubit amplitudes whenever control bit cmask is set from index i through 7 and return 0, or return 0 immediately if i >= 8.
 : cnot_loop:int sv:StateVec cmask:int tmask:int i:int
     ? lt $ i 8
         . ? = & $ i $ cmask 0
@@ -104,9 +119,11 @@ I num to_money
         @4 cnot_loop $ sv $ cmask $ tmask + $ i 1
         0
 
+// Prompt: Apply a controlled-NOT gate with control qubit ctrl and target qubit target to sv and return 0.
 : gate_cnot:int sv:StateVec ctrl:int target:int
     @4 cnot_loop $ sv @1 qubit_mask $ ctrl @1 qubit_mask $ target 0
 
+// Prompt: Swap target-qubit amplitudes whenever both control bits c1m and c2m are set from index i through 7 and return 0, or return 0 immediately if i >= 8.
 : toffoli_loop:int sv:StateVec c1m:int c2m:int tm:int i:int
     ? lt $ i 8
         . ? = & $ i $ c1m 0
@@ -119,9 +136,11 @@ I num to_money
         @5 toffoli_loop $ sv $ c1m $ c2m $ tm + $ i 1
         0
 
+// Prompt: Apply a Toffoli (CCNOT) gate with controls c1, c2 and target qubit target to sv and return 0.
 : gate_toffoli:int sv:StateVec c1:int c2:int target:int
     @5 toffoli_loop $ sv @1 qubit_mask $ c1 @1 qubit_mask $ c2 @1 qubit_mask $ target 0
 
+// Prompt: Return the 3-qubit ket label string for basis index i (0..6), defaulting to "|111>" for any other index.
 : ket_label:str i:int
     match $ i 7
         0 "|000>"
@@ -133,14 +152,17 @@ I num to_money
         6 "|110>"
         "|111>"
 
+// Prompt: Return the squared magnitude probability |amp|^2 for basis state i in sv.
 : prob_at:f64 sv:StateVec i:int
     L r G $ sv re $ i
     L m G $ sv im $ i
     + * $ r $ r * $ m $ m
 
+// Prompt: Format float x as a 4-decimal fixed-point string.
 : fmt4:str x:f64
     %str @1 to_money $ x
 
+// Prompt: Print basis states from i through 7 with probability above 1e-6 and return the accumulated total probability norm, or return norm unchanged if i >= 8.
 : print_state_loop:f64 sv:StateVec i:int norm:f64
     ? lt $ i 8
         L p @2 prob_at $ sv $ i
@@ -150,12 +172,14 @@ I num to_money
         @3 print_state_loop $ sv + $ i 1 + $ norm $ p
         $ norm
 
+// Prompt: Print a circuit title, its nonzero basis states, and total probability norm to stdout, returning 0.
 : print_circuit:int title:str sv:StateVec
     . ) @0 stdout sc $ title "\n"
     L total @3 print_state_loop $ sv 0 0.0
     . ) @0 stdout sc "  total_prob=" sc @1 fmt4 $ total "\n"
     0
 
+// Prompt: Run and print the GHZ, interference + Toffoli, and phase-entanglement 3-qubit circuits, returning 0.
 : main:int
     L ghz @0 init_zero
     . @2 gate_h $ ghz 0

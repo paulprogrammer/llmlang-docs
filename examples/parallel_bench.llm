@@ -1,11 +1,14 @@
+// Prompt: Demonstrate bounded parallel execution of two arithmetic tasks and print their combined result.
 // parallel_bench.llm
 // Demonstrates explicit structured concurrency via `par` (bounded fan-out/fan-in).
 
 I io stdout
 
+// Prompt: Return n summed with itself 11 times (0 when n is 0).
 : heavy_math:int n:int
     + + + + + + + + + + ^0 ^0 ^0 ^0 ^0 ^0 ^0 ^0 ^0 ^0 ^0
 
+// Prompt: Run two heavy_math tasks in parallel, print their sum to stdout, and return 0.
 : main:int
     L result par 2 2
         a @1 heavy_math 100

@@ -1,3 +1,4 @@
+// Prompt: Serve an HTTP API protected by composable API-key authentication and role-based guard middleware.
 // 09-auth-guards in llmlang: composable M "guard" middleware + RFC 9457 guard_deny.
 I http reply
 I http set_ctx_str
@@ -7,6 +8,7 @@ I err fail
 # MeResp user:str role:str
 # ApproveResp approved:str by:str
 
+// Prompt: Authenticate X-API-Key into request context for known clerk or approver keys, or fail with HTTP 401 when missing or invalid.
 : auth:int req:handle
     L key hdr $ req "X-API-Key"
     . ? = $ key 0
@@ -22,6 +24,7 @@ I err fail
         0
     @2 fail 401 "missing or invalid API key"
 
+// Prompt: Return 1 if the authenticated request context role matches wanted, or fail with HTTP 403 when missing or mismatched.
 : role:int req:handle wanted:str
     L actual @2 ctx_str $ req "role"
     . ? = $ actual 0
@@ -31,9 +34,11 @@ I err fail
         1
         @2 fail 403 sc "requires role " $ wanted
 
+// Prompt: Reply to GET /readyz with HTTP 200 JSON status "ready", returning the reply status code.
 : h_readyz:int req:handle
     @4 reply > req 200 "Content-Type: application/json" "{\"status\":\"ready\"}"
 
+// Prompt: Reply to authenticated GET /me requests with HTTP 200 JSON containing the caller's user and role, or deny via auth guard.
 M "guard" "auth"
 : h_me:int req:handle
     L u @2 ctx_str $ req "user"
@@ -44,6 +49,7 @@ M "guard" "auth"
     L j jpo $ r 0
     @4 reply > req 200 "Content-Type: application/json" > j
 
+// Prompt: Reply to approver-authenticated POST /expenses/:id/approve requests with HTTP 200 JSON approval metadata, or deny via auth or role guards.
 M "guard" "auth"
 M "guard" "role:approver"
 : h_approve:int req:handle id:str
@@ -54,9 +60,11 @@ M "guard" "role:approver"
     L j jpo $ r 0
     @4 reply > req 200 "Content-Type: application/json" > j
 
+// Prompt: Reply to unmatched routes with HTTP 404 JSON error "not_found", returning the reply status code.
 : h_404:int req:handle
     @4 reply > req 404 "Content-Type: application/json" "{\"error\":\"not_found\"}"
 
+// Prompt: Return the PORT environment variable, or "8080" if unset or empty.
 : resolve_port:str
     L p env "PORT"
     . ? = $ p 0
@@ -67,6 +75,7 @@ M "guard" "role:approver"
         0
     > p
 
+// Prompt: Start the guard-protected HTTP server on the resolved port and return 0 when the server stops.
 : main:int
     L port @0 resolve_port
     rt > port 3

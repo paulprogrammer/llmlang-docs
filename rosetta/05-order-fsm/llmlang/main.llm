@@ -1,3 +1,4 @@
+// Prompt: Simulate a 10,000-order fulfillment and payment finite state machine over 120,000 events and print state and ledger totals.
 // 05-order-fsm in llmlang: 10,000-row SoA Order Fulfillment & Payment FSM
 // (120,000 event dispatches with guards, retries, and ledger side effects).
 I io stdout
@@ -5,9 +6,11 @@ I io stdout
 # OrderFsm id:int state:int amount_cents:int risk_score:int retries:int transitions:int ignored:int ledger_cents:int
 # Totals s0:int s1:int s2:int s3:int s4:int s5:int s6:int s7:int s8:int transitions:int ignored:int retries:int ledger_cents:int
 
+// Prompt: Return the integer remainder of a divided by b; division by zero is undefined.
 : mod:int a:int b:int
     - $ a * / $ a $ b $ b
 
+// Prompt: Initialize OrderFsm rows from i up to n with deterministic amounts and risk scores and return 0, or return 0 immediately if i >= n.
 : init_orders:int o:OrderFsm i:int n:int
     ? lt $ i $ n
         . S $ o id $ i + $ i 1
@@ -21,12 +24,15 @@ I io stdout
         @3 init_orders $ o + $ i 1 $ n
         0
 
+// Prompt: Increment the transition counter for order i and return the updated value.
 : inc_trans:int o:OrderFsm i:int
     S $ o transitions $ i + G $ o transitions $ i 1
 
+// Prompt: Increment the ignored-event counter for order i and return the updated value.
 : inc_ign:int o:OrderFsm i:int
     S $ o ignored $ i + G $ o ignored $ i 1
 
+// Prompt: Handle events in the NEW state (validate or fail on ev 0, cancel on ev 6, ignore all others) and return the updated transition or ignored count.
 : step_new:int o:OrderFsm i:int ev:int
     . ? = $ ev 0
         . ? lt G $ o risk_score $ i 85
@@ -40,6 +46,7 @@ I io stdout
         0
     @2 inc_ign $ o $ i
 
+// Prompt: Handle events in the VALIDATED state (authorize and credit ledger on ev 1, retry and fail at 3 retries on ev 2, cancel on ev 6, ignore others) and return the updated counter.
 : step_validated:int o:OrderFsm i:int ev:int
     . ? = $ ev 1
         . S $ o state $ i 2
@@ -60,6 +67,7 @@ I io stdout
         0
     @2 inc_ign $ o $ i
 
+// Prompt: Handle events in the AUTHORIZED state (pack or high-risk cancel with refund on ev 3, cancel with refund on ev 6, ignore others) and return the updated counter.
 : step_authorized:int o:OrderFsm i:int ev:int
     . ? = $ ev 3
         . ? & = lt G $ o amount_cents $ i 12000 0 = lt G $ o risk_score $ i 60 0
@@ -75,6 +83,7 @@ I io stdout
         0
     @2 inc_ign $ o $ i
 
+// Prompt: Handle events in the PACKED state (ship on ev 4, cancel with refund on ev 6, ignore others) and return the updated counter.
 : step_packed:int o:OrderFsm i:int ev:int
     . ? = $ ev 4
         . S $ o state $ i 4
@@ -87,6 +96,7 @@ I io stdout
         0
     @2 inc_ign $ o $ i
 
+// Prompt: Handle events in the SHIPPED state (settle on ev 5, refund on ev 7, ignore others) and return the updated counter.
 : step_shipped:int o:OrderFsm i:int ev:int
     . ? = $ ev 5
         . S $ o state $ i 5
@@ -99,6 +109,7 @@ I io stdout
         0
     @2 inc_ign $ o $ i
 
+// Prompt: Handle events in the SETTLED state (refund orders up to 5000 cents on ev 7, ignore larger amounts and all other events) and return the updated counter.
 : step_settled:int o:OrderFsm i:int ev:int
     . ? = $ ev 7
         ? lt G $ o amount_cents $ i 5001
@@ -109,6 +120,7 @@ I io stdout
         0
     @2 inc_ign $ o $ i
 
+// Prompt: Route event ev for order i to its current state handler, or increment ignored count for terminal or unknown states, returning the updated counter.
 : dispatch:int o:OrderFsm i:int ev:int
     match G $ o state $ i 6
         0 @3 step_new $ o $ i $ ev
@@ -119,6 +131,7 @@ I io stdout
         5 @3 step_settled $ o $ i $ ev
         @2 inc_ign $ o $ i
 
+// Prompt: Return the deterministic event code for order i at step k (0..11), or 0 for any out-of-range k.
 : event_for:int i:int k:int
     match $ k 12
         0 ? = @2 mod $ i 19 0 6 0
@@ -135,18 +148,21 @@ I io stdout
         11 ? = @2 mod $ i 17 0 6 5
         0
 
+// Prompt: Dispatch events k through 11 for order i and return 0, or return 0 immediately if k >= 12.
 : run_events:int o:OrderFsm i:int k:int
     ? lt $ k 12
         . @3 dispatch $ o $ i @2 event_for $ i $ k
         @3 run_events $ o $ i + $ k 1
         0
 
+// Prompt: Run the 12-event sequence for orders i up to n and return 0, or return 0 immediately if i >= n.
 : run_all:int o:OrderFsm i:int n:int
     ? lt $ i $ n
         . @3 run_events $ o $ i 0
         @3 run_all $ o + $ i 1 $ n
         0
 
+// Prompt: Increment the bucket count in t for state st (0..8), or return 0 without modification for any unknown state.
 : bump_state:int t:Totals st:int
     match $ st 9
         0 S $ t s0 0 + G $ t s0 0 1
@@ -160,6 +176,7 @@ I io stdout
         8 S $ t s8 0 + G $ t s8 0 1
         0
 
+// Prompt: Aggregate state counts, transitions, ignored events, retries, and ledger cents for orders i up to n into t and return 0, or return 0 immediately if i >= n.
 : tally_loop:int o:OrderFsm t:Totals i:int n:int
     ? lt $ i $ n
         . @2 bump_state $ t G $ o state $ i
@@ -170,6 +187,7 @@ I io stdout
         @4 tally_loop $ o $ t + $ i 1 $ n
         0
 
+// Prompt: Allocate and simulate 10,000 order FSMs, print final state counts and totals to stdout, and return 0.
 : main:int
     L n 10000
     L orders N OrderFsm $ n

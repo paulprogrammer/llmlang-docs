@@ -1,3 +1,4 @@
+// Prompt: Demonstrate expansion polymorphism with a generic field-accessor function over structurally compatible shapes.
 // Expansion Polymorphism
 // Uses: Expansion (`), Structural Duck Typing
 
@@ -6,6 +7,7 @@
 # Player id:int x:int health:int
 
 // Generic function using expansion (`): monomorphized at call sites
+// Prompt: Return the x field at index 0 from any shape structurally compatible with Point.
 : get_x:int obj:Point`
     G $ ` obj x 0
 

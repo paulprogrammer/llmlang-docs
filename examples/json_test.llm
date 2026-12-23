@@ -1,7 +1,9 @@
+// Prompt: Demonstrate serializing a User SoA collection to JSON and deserializing it back.
 // json_test.llm
 I io stdout
 # User id:int age:int
 
+// Prompt: Populate two User records, serialize and deserialize them as JSON, print the results to stdout, and return 0.
 : main:int
     L u N User 2
     . S $ u id 0 101

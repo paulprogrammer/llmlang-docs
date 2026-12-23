@@ -1,5 +1,7 @@
+// Prompt: Demonstrate trapping a panic with a catch handler and printing try and catch messages.
 I io stdout
 
+// Prompt: Print "Try", trigger and catch a panic by printing "Catch", and return 0.
 : main:int
     ^
         . ) @0 stdout "Try\n"

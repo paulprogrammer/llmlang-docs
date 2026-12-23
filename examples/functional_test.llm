@@ -1,13 +1,17 @@
+// Prompt: Demonstrate collection map and filter operations, fixed-point money arithmetic, and time utilities.
 // functional_test.llm
 I io stdout
 # User id:int age:int
 
+// Prompt: Return x multiplied by 2.
 : double:int x:int
     * > x 2
 
+// Prompt: Return true if age is strictly greater than 35, ignoring id, and false otherwise.
 : is_old:bool id:int age:int
     gt > age 35
 
+// Prompt: Run map, filter, money arithmetic, and time demonstrations, print the outputs to stdout, and return 0.
 : main:int
     L u N User 2
     . S $ u id 0 101

@@ -1,6 +1,8 @@
+// Prompt: Demonstrate raising an unhandled panic after printing a message to stdout.
 // panic_test.llm
 I io stdout
 
+// Prompt: Print a panic test message to stdout and unconditionally panic with a critical failure error instead of returning.
 : main:int
     . ) @0 stdout "Testing panic...\n"
     ! "Critical Failure`"

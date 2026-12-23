@@ -1,3 +1,4 @@
+// Prompt: Run a deterministic SQLite order-settlement ledger that seeds accounts and orders, settles or flags open orders, prunes cancelled orders, and prints summary reports.
 // 02-sqlite-ledger: Deterministic SQLite thrash and order-settlement ledger.
 I io stdout
 I db connect
@@ -16,9 +17,11 @@ I db insert
 # RegionSummary region:str settled_cnt:int total_net:int total_fee:int
 # TopAccount id:int balance_cents:int
 
+// Prompt: Return the integer remainder of a divided by b; division by zero is undefined.
 : mod:int a:int b:int
     - $ a * / $ a $ b $ b
 
+// Prompt: Return a deterministic region name for id, defaulting to "ap-south" for any remainder outside 0..2.
 : region_for:str id:int
     match @2 mod $ id 4 3
         0 "us-east"
@@ -26,12 +29,14 @@ I db insert
         2 "eu-west"
         "ap-south"
 
+// Prompt: Return a deterministic account tier for id, defaulting to "bronze" for any remainder outside 0..1.
 : tier_for:str id:int
     match @2 mod $ id 3 2
         0 "gold"
         1 "silver"
         "bronze"
 
+// Prompt: Return a deterministic SKU string for id, defaulting to "SKU-OMEGA" for any remainder outside 0..3.
 : sku_for:str id:int
     match @2 mod $ id 5 4
         0 "SKU-ALPHA"
@@ -40,6 +45,7 @@ I db insert
         3 "SKU-DELTA"
         "SKU-OMEGA"
 
+// Prompt: Return "cancelled", "pending", or "open" deterministically for id, defaulting to "open".
 : status_for:str id:int
     ? = @2 mod $ id 10 0
         "cancelled"
@@ -47,11 +53,13 @@ I db insert
             "pending"
             "open"
 
+// Prompt: Execute a parameterless SQL statement against db and return the driver execution status code.
 : run_ddl:int db:handle sql:str
     L z N Ddl 1
     . S $ z unused 0 0
     @3 exec $ db $ sql $ z
 
+// Prompt: Configure SQLite pragmas and create the accounts, orders, and settlements tables and indexes, returning 0.
 : init_schema:int db:handle
     . @2 run_ddl $ db "PRAGMA journal_mode = WAL"
     . @2 run_ddl $ db "PRAGMA synchronous = NORMAL"
@@ -83,6 +91,7 @@ I db insert
     . @2 run_ddl $ db "CREATE INDEX idx_settlements_order ON settlements(order_id)"
     0
 
+// Prompt: Populate Account records from idx up to count and return 0, or return 0 immediately if idx >= count.
 : fill_accounts:int accts:Account idx:int count:int
     ? lt $ idx $ count
         . L id + $ idx 1
@@ -94,6 +103,7 @@ I db insert
         @3 fill_accounts $ accts + $ idx 1 $ count
         0
 
+// Prompt: Seed 200 deterministic accounts into db inside a transaction and return 0.
 : seed_accounts:int db:handle
     L accts N Account 200
     . @3 fill_accounts $ accts 0 200
@@ -102,6 +112,7 @@ I db insert
     . @2 run_ddl $ db "COMMIT"
     0
 
+// Prompt: Populate a batch of Order records from idx up to count starting at base_id and return 0, or return 0 immediately if idx >= count.
 : fill_orders_batch:int batch:Order base_id:int idx:int count:int
     ? lt $ idx $ count
         . L id + $ base_id $ idx
@@ -116,6 +127,7 @@ I db insert
         @4 fill_orders_batch $ batch $ base_id + $ idx 1 $ count
         0
 
+// Prompt: Insert batches of 500 deterministic orders from batch_idx up to total_batches and return 0, or return 0 immediately if batch_idx >= total_batches.
 : seed_order_batches:int db:handle batch_idx:int total_batches:int
     ? lt $ batch_idx $ total_batches
         . L base_id + * $ batch_idx 500 1
@@ -128,22 +140,26 @@ I db insert
         @3 seed_order_batches $ db + $ batch_idx 1 $ total_batches
         0
 
+// Prompt: Return the integer-cent discount for gross based on tier ("gold" 10%, "silver" 5%), or 0 for any other tier.
 : discount_for:int gross:int tier:str
     match $ tier 2
         "gold" / * $ gross 10 100
         "silver" / * $ gross 5 100
         0
 
+// Prompt: Return the integer-cent processing fee for discounted and qty, using the small-order schedule below 5 units and the bulk schedule at 5 or more.
 : fee_for:int discounted:int qty:int
     ? lt $ qty 5
         + / * $ discounted 3 100 25
         + / * $ discounted 2 100 50
 
+// Prompt: Mark order oid as "flagged" in db and return the driver execution status code.
 : flag_order:int db:handle oid:int
     L p N FlagParam 1
     . S $ p id 0 $ oid
     @3 exec $ db "UPDATE orders SET status = 'flagged' WHERE id = :id" $ p
 
+// Prompt: Record a settlement for order oid, mark the order "settled", credit account aid by net, and return the final update status code.
 : settle_one:int db:handle oid:int aid:int net:int fee:int sday:int
     L sparam N SettleParam 1
     . S $ sparam id 0 $ oid
@@ -160,6 +176,7 @@ I db insert
     . S $ bp id 0 $ aid
     @3 exec $ db "UPDATE accounts SET balance_cents = balance_cents + :delta WHERE id = :id" $ bp
 
+// Prompt: Flag high-value pending orders (gross over 20000 cents) or settle all other non-cancelled orders at rows[idx], returning the DB status code.
 : process_row:int db:handle rows:OpenOrder idx:int
     L oid G $ rows id $ idx
     L aid G $ rows account_id $ idx
@@ -179,12 +196,14 @@ I db insert
             @6 settle_one $ db $ oid $ aid $ net $ fee + $ cday 1
         @6 settle_one $ db $ oid $ aid $ net $ fee + $ cday 1
 
+// Prompt: Process OpenOrder rows from idx up to count and return 0, or return 0 immediately if idx >= count.
 : settle_loop:int db:handle rows:OpenOrder idx:int count:int
     ? lt $ idx $ count
         . @3 process_row $ db $ rows $ idx
         @4 settle_loop $ db $ rows + $ idx 1 $ count
         0
 
+// Prompt: Query all non-cancelled orders, settle or flag each inside a transaction, and return 0.
 : process_settlements:int db:handle
     L z N Ddl 1
     . S $ z unused 0 0
@@ -199,30 +218,35 @@ I db insert
     . @2 run_ddl $ db "COMMIT"
     0
 
+// Prompt: Delete all cancelled orders from db inside a transaction and return 0.
 : prune_cancelled:int db:handle
     . @2 run_ddl $ db "BEGIN"
     . @2 run_ddl $ db "DELETE FROM orders WHERE status = 'cancelled'"
     . @2 run_ddl $ db "COMMIT"
     0
 
+// Prompt: Print order status count rows from idx up to count to stdout and return 0, or return 0 immediately if idx >= count.
 : print_status_rows:int rows:StatusCount idx:int count:int
     ? lt $ idx $ count
         . ) @0 stdout sc "  " sc G $ rows status $ idx sc "=" sc str G $ rows cnt $ idx "\n"
         @3 print_status_rows $ rows + $ idx 1 $ count
         0
 
+// Prompt: Print regional settlement summary rows from idx up to count to stdout and return 0, or return 0 immediately if idx >= count.
 : print_region_rows:int rows:RegionSummary idx:int count:int
     ? lt $ idx $ count
         . ) @0 stdout sc "  " sc G $ rows region $ idx sc " count=" sc str G $ rows settled_cnt $ idx sc " net=" sc str G $ rows total_net $ idx sc " fee=" sc str G $ rows total_fee $ idx "\n"
         @3 print_region_rows $ rows + $ idx 1 $ count
         0
 
+// Prompt: Print top account balance rows from idx up to count to stdout and return 0, or return 0 immediately if idx >= count.
 : print_top_rows:int rows:TopAccount idx:int count:int
     ? lt $ idx $ count
         . ) @0 stdout sc "  account=" sc str G $ rows id $ idx sc " balance=" sc str G $ rows balance_cents $ idx "\n"
         @3 print_top_rows $ rows + $ idx 1 $ count
         0
 
+// Prompt: Query and print order status counts, regional settlement summaries, and the top 5 accounts to stdout, returning 0.
 : print_report:int db:handle
     L z N Ddl 1
     . S $ z unused 0 0
@@ -242,6 +266,7 @@ I db insert
     . @3 print_top_rows $ tops 0 sl $ tops
     0
 
+// Prompt: Return the DB_PATH environment variable, or "ledger.db" if unset or empty.
 : resolve_db_path:str
     L p env "DB_PATH"
     . ? = $ p 0
@@ -252,6 +277,7 @@ I db insert
         0
     > p
 
+// Prompt: Initialize, seed, settle, prune, and report on the SQLite order-settlement ledger, returning 0.
 : main:int
     L db_path @0 resolve_db_path
     L db @2 connect "sqlite" $ db_path

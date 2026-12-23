@@ -1,3 +1,4 @@
+// Prompt: Run an HTTP integration test client against an httpbin server across 12 endpoint checks.
 // 03-httpbin client in llmlang
 I io stdout
 I io stderr
@@ -6,6 +7,7 @@ I json parse
 I json get_str
 I json get_int
 
+// Prompt: Return the BASE_URL environment variable, or "http://127.0.0.1:8080" if unset or empty.
 : resolve_base:str
     L u env "BASE_URL"
     . ? = $ u 0
@@ -16,19 +18,23 @@ I json get_int
         0
     > u
 
+// Prompt: Write a formatted failure message to stderr and return 1.
 : fail_msg:int msg:str
     . ) @0 stderr sc "FAIL: " sc $ msg "\n"
     1
 
+// Prompt: Return the HTTP status line prefix before the first newline of res, or the full string if no newline is present.
 : status_of:str res:str
     sp $ res "\n" 0
 
+// Prompt: Return the response body substring after the first newline of res, or an empty string if no newline is found.
 : body_of:str res:str
     L nl sf $ res "\n"
     ? lt $ nl 0
         ""
         ss $ res + $ nl 1 - sl $ res + $ nl 1
 
+// Prompt: Verify GET /livez returns HTTP 200 with status "live", returning 0 on success or 1 with a stderr message on failure.
 : check_livez:int base:str
     L res @4 fetch "GET" sc $ base "/livez" "" ""
     . ? = = @1 status_of $ res "200" 0
@@ -39,6 +45,7 @@ I json get_int
         0
         @1 fail_msg "GET /livez body"
 
+// Prompt: Verify GET /readyz returns HTTP 200 with status "ready", returning 0 on success or 1 with a stderr message on failure.
 : check_readyz:int base:str
     L res @4 fetch "GET" sc $ base "/readyz" "" ""
     . ? = = @1 status_of $ res "200" 0
@@ -49,6 +56,7 @@ I json get_int
         0
         @1 fail_msg "GET /readyz body"
 
+// Prompt: Verify GET /get echoes method, path, and X-Test-Header with HTTP 200, returning 0 on success or 1 on failure.
 : check_get:int base:str
     L res @4 fetch "GET" sc $ base "/get" "X-Test-Header: rosetta-ok" ""
     . ? = = @1 status_of $ res "200" 0
@@ -65,6 +73,7 @@ I json get_int
         0
         @1 fail_msg "GET /get header"
 
+// Prompt: Verify POST /post echoes method, payload, and byte length with HTTP 200, returning 0 on success or 1 on failure.
 : check_post:int base:str
     L res @4 fetch "POST" sc $ base "/post" "Content-Type: text/plain" "hello-httpbin"
     . ? = = @1 status_of $ res "200" 0
@@ -81,6 +90,7 @@ I json get_int
         0
         @1 fail_msg "POST /post length"
 
+// Prompt: Verify PUT /put echoes method, payload, and byte length with HTTP 200, returning 0 on success or 1 on failure.
 : check_put:int base:str
     L res @4 fetch "PUT" sc $ base "/put" "Content-Type: text/plain" "updated-payload"
     . ? = = @1 status_of $ res "200" 0
@@ -97,6 +107,7 @@ I json get_int
         0
         @1 fail_msg "PUT /put length"
 
+// Prompt: Verify DELETE /delete echoes method and path with HTTP 200, returning 0 on success or 1 on failure.
 : check_delete:int base:str
     L res @4 fetch "DELETE" sc $ base "/delete" "" ""
     . ? = = @1 status_of $ res "200" 0
@@ -110,6 +121,7 @@ I json get_int
         0
         @1 fail_msg "DELETE /delete path"
 
+// Prompt: Verify GET /status/201 returns HTTP 201 and JSON status 201, returning 0 on success or 1 on failure.
 : check_status_201:int base:str
     L res @4 fetch "GET" sc $ base "/status/201" "" ""
     . ? = = @1 status_of $ res "201" 0
@@ -120,6 +132,7 @@ I json get_int
         0
         @1 fail_msg "GET /status/201 body"
 
+// Prompt: Verify GET /status/418 returns HTTP 418 and JSON status 418, returning 0 on success or 1 on failure.
 : check_status_418:int base:str
     L res @4 fetch "GET" sc $ base "/status/418" "" ""
     . ? = = @1 status_of $ res "418" 0
@@ -130,6 +143,7 @@ I json get_int
         0
         @1 fail_msg "GET /status/418 body"
 
+// Prompt: Verify GET /headers echoes Authorization and X-Custom headers with HTTP 200, returning 0 on success or 1 on failure.
 : check_headers:int base:str
     L res @4 fetch "GET" sc $ base "/headers" "Authorization: Bearer tok-42\nX-Custom: val-99" ""
     . ? = = @1 status_of $ res "200" 0
@@ -143,6 +157,7 @@ I json get_int
         0
         @1 fail_msg "GET /headers x_custom"
 
+// Prompt: Verify GET /base64 decodes the payload to "Hello httpbin" with HTTP 200, returning 0 on success or 1 on failure.
 : check_base64:int base:str
     L res @4 fetch "GET" sc $ base "/base64/SGVsbG8gaHR0cGJpbg==" "" ""
     . ? = = @1 status_of $ res "200" 0
@@ -152,6 +167,7 @@ I json get_int
         0
         @1 fail_msg "GET /base64 body"
 
+// Prompt: Verify GET /anything/item-7 echoes path id and X-Trace header with HTTP 200, returning 0 on success or 1 on failure.
 : check_anything:int base:str
     L res @4 fetch "GET" sc $ base "/anything/item-7" "X-Trace: tr-123" ""
     . ? = = @1 status_of $ res "200" 0
@@ -165,6 +181,7 @@ I json get_int
         0
         @1 fail_msg "GET /anything x_trace"
 
+// Prompt: Verify GET /no-such-route returns HTTP 404 with error "not_found", returning 0 on success or 1 on failure.
 : check_404:int base:str
     L res @4 fetch "GET" sc $ base "/no-such-route" "" ""
     . ? = = @1 status_of $ res "404" 0
@@ -175,6 +192,7 @@ I json get_int
         0
         @1 fail_msg "GET /no-such-route body"
 
+// Prompt: Execute all 12 httpbin endpoint checks against the resolved base URL, printing "OK 12/12" and returning 0 on success or returning 1 on the first failure.
 : main:int
     L base @0 resolve_base
     . ? gt @1 check_livez $ base 0 R 1 0

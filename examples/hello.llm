@@ -1,3 +1,4 @@
+// Prompt: Return 42 as the program exit code.
 // hello.llm
 // A simple program that returns 42 to the OS
 : main:int

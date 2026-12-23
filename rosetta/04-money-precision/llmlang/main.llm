@@ -1,28 +1,34 @@
+// Prompt: Verify exact fixed-point money arithmetic over 10,000 invoice credits and debits and print the precision report.
 // 04-money-precision in llmlang: built-in 4-decimal fixed-point `money` type.
 // Note: mixing IEEE 754 f64 with money fails at compile time (E024).
 I io stdout
 
+// Prompt: Return the exact fixed-point total for a single invoice including fee, item price, and 8.5% tax.
 : invoice_total:money
     L fee %+ %0.10 %0.20
     L item %19.90
     L tax %* $ item %0.0850
     %+ $ fee %+ $ item $ tax
 
+// Prompt: Return bal increased by invoice_total for each step from i up to n, or return bal unchanged if i >= n.
 : credit_loop:money bal:money i:int n:int
     ? lt $ i $ n
         @3 credit_loop %+ $ bal @0 invoice_total + $ i 1 $ n
         $ bal
 
+// Prompt: Return bal decreased by invoice_total for each step from i up to n, or return bal unchanged if i >= n.
 : debit_loop:money bal:money i:int n:int
     ? lt $ i $ n
         @3 debit_loop %- $ bal @0 invoice_total + $ i 1 $ n
         $ bal
 
+// Prompt: Return "true" if b is true, or "false" otherwise.
 : bool_str:str b:bool
     ? $ b
         "true"
         "false"
 
+// Prompt: Run fixed-point fee, 10,000-credit, and 10,000-debit exactness checks, print the summary to stdout, and return 0.
 : main:int
     L fee %+ %0.10 %0.20
     L fee_ok = $ fee %0.30

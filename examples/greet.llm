@@ -1,8 +1,10 @@
+// Prompt: Prompt the user for their name on stdin and print a greeting to stdout.
 // greet.llm
 // Simple stdio interaction
 I io stdin
 I io stdout
 
+// Prompt: Prompt for a name, read a line from stdin, print a greeting (even if empty), and return 0.
 : main:int
     . ) @0 stdout "Enter your name: "
     L name ( @0 stdin

@@ -1,10 +1,13 @@
+// Prompt: Demonstrate catching a division-by-zero panic with a fallback value and printing the result.
 I io stdout
 
+// Prompt: Return 100 divided by x, panicking if x is 0.
 : risky_div:int x:int
     ? = $ x 0
         . ! "Division by zero`" > x
         / 100 > x
 
+// Prompt: Call risky_div with 0, recover from the panic with a fallback value of 42, print the result, and return 0.
 : main:int
     L res ^
         @ risky_div 0

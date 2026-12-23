@@ -1,3 +1,4 @@
+// Prompt: Simulate 3-qubit quantum circuits (GHZ, interference with Toffoli, and phase entanglement) and print non-zero basis state amplitudes and probabilities.
 // quantum_sim.llm
 // 3-qubit statevector quantum computer simulator using 64-byte-aligned SoA f64 amplitudes.
 // Basis ordering: |q0 q1 q2> (q0=MSB mask 4, q1=mask 2, q2=LSB mask 1).
@@ -7,12 +8,14 @@ I io stdout
 
 # StateVec re:f64 im:f64
 
+// Prompt: Return the bitmask for qubit index q (4 for 0, 2 for 1, or 1 for any other value).
 : qubit_mask:int q:int
     match $ q 2
         0 4
         1 2
         1
 
+// Prompt: Zero all real and imaginary amplitudes in sv from index i through 7, doing nothing if i is 8 or greater, and return 0.
 : zero_loop:int sv:StateVec i:int
     ? lt $ i 8
         . S $ sv re $ i 0.0
@@ -20,12 +23,14 @@ I io stdout
         @2 zero_loop $ sv + $ i 1
         0
 
+// Prompt: Return a new 8-amplitude StateVec initialized to the |000> basis state.
 : init_zero:StateVec
     L sv N StateVec 8
     . @2 zero_loop $ sv 0
     . S $ sv re 0 1.0
     > sv
 
+// Prompt: Swap the complex amplitudes at basis indices i and j in sv and return 0.
 : swap_amps:int sv:StateVec i:int j:int
     L r0 G $ sv re $ i
     L m0 G $ sv im $ i
@@ -38,6 +43,7 @@ I io stdout
     0
 
 // Pauli-X (bit-flip) on qubit q
+// Prompt: Apply a Pauli-X bit-flip for mask across basis indices i through 7 in sv, doing nothing if i is 8 or greater, and return 0.
 : x_loop:int sv:StateVec mask:int i:int
     ? lt $ i 8
         . ? = & $ i $ mask 0
@@ -46,10 +52,12 @@ I io stdout
         @3 x_loop $ sv $ mask + $ i 1
         0
 
+// Prompt: Apply the Pauli-X gate to qubit q of sv (treating out-of-range q as qubit 2) and return 0.
 : gate_x:int sv:StateVec q:int
     @3 x_loop $ sv @1 qubit_mask $ q 0
 
 // Pauli-Z (phase-flip) on qubit q
+// Prompt: Apply a Pauli-Z phase-flip for mask across basis indices i through 7 in sv, doing nothing if i is 8 or greater, and return 0.
 : z_loop:int sv:StateVec mask:int i:int
     ? lt $ i 8
         . ? = & $ i $ mask 0
@@ -59,10 +67,12 @@ I io stdout
         @3 z_loop $ sv $ mask + $ i 1
         0
 
+// Prompt: Apply the Pauli-Z gate to qubit q of sv (treating out-of-range q as qubit 2) and return 0.
 : gate_z:int sv:StateVec q:int
     @3 z_loop $ sv @1 qubit_mask $ q 0
 
 // Phase S gate (|1> -> i|1>) on qubit q
+// Prompt: Apply a pi/2 phase shift for mask across basis indices i through 7 in sv, doing nothing if i is 8 or greater, and return 0.
 : s_loop:int sv:StateVec mask:int i:int
     ? lt $ i 8
         . ? = & $ i $ mask 0
@@ -74,10 +84,12 @@ I io stdout
         @3 s_loop $ sv $ mask + $ i 1
         0
 
+// Prompt: Apply the S phase gate to qubit q of sv (treating out-of-range q as qubit 2) and return 0.
 : gate_s:int sv:StateVec q:int
     @3 s_loop $ sv @1 qubit_mask $ q 0
 
 // Hadamard gate on qubit q
+// Prompt: Apply the Hadamard transformation in place to basis amplitude pair i0 and i1 in sv and return 0.
 : h_pair:int sv:StateVec i0:int i1:int
     L inv 0.7071067811865476
     L r0 G $ sv re $ i0
@@ -90,6 +102,7 @@ I io stdout
     . S $ sv im $ i1 * - $ m0 $ m1 $ inv
     0
 
+// Prompt: Apply the Hadamard gate for mask across basis indices i through 7 in sv, doing nothing if i is 8 or greater, and return 0.
 : h_loop:int sv:StateVec mask:int i:int
     ? lt $ i 8
         . ? = & $ i $ mask 0
@@ -98,10 +111,12 @@ I io stdout
         @3 h_loop $ sv $ mask + $ i 1
         0
 
+// Prompt: Apply the Hadamard gate to qubit q of sv (treating out-of-range q as qubit 2) and return 0.
 : gate_h:int sv:StateVec q:int
     @3 h_loop $ sv @1 qubit_mask $ q 0
 
 // CNOT (controlled-NOT) on (ctrl, target)
+// Prompt: Apply a controlled-NOT for cmask and tmask across basis indices i through 7 in sv, doing nothing if i is 8 or greater, and return 0.
 : cnot_loop:int sv:StateVec cmask:int tmask:int i:int
     ? lt $ i 8
         . ? = & $ i $ cmask 0
@@ -112,10 +127,12 @@ I io stdout
         @4 cnot_loop $ sv $ cmask $ tmask + $ i 1
         0
 
+// Prompt: Apply a CNOT gate with control qubit ctrl and target qubit target on sv (treating out-of-range indices as qubit 2) and return 0.
 : gate_cnot:int sv:StateVec ctrl:int target:int
     @4 cnot_loop $ sv @1 qubit_mask $ ctrl @1 qubit_mask $ target 0
 
 // Toffoli (CCNOT) on (c1, c2, target)
+// Prompt: Apply a Toffoli gate for masks c1m, c2m, and tm across basis indices i through 7 in sv, doing nothing if i is 8 or greater, and return 0.
 : toffoli_loop:int sv:StateVec c1m:int c2m:int tm:int i:int
     ? lt $ i 8
         . ? = & $ i $ c1m 0
@@ -128,9 +145,11 @@ I io stdout
         @5 toffoli_loop $ sv $ c1m $ c2m $ tm + $ i 1
         0
 
+// Prompt: Apply a Toffoli gate with control qubits c1 and c2 and target qubit target on sv (treating out-of-range indices as qubit 2) and return 0.
 : gate_toffoli:int sv:StateVec c1:int c2:int target:int
     @5 toffoli_loop $ sv @1 qubit_mask $ c1 @1 qubit_mask $ c2 @1 qubit_mask $ target 0
 
+// Prompt: Return the 3-qubit ket label string for basis index i, defaulting to "|111>" for 7 or any out-of-range index.
 : ket_label:str i:int
     match $ i 7
         0 "|000>"
@@ -142,11 +161,13 @@ I io stdout
         6 "|110>"
         "|111>"
 
+// Prompt: Return the measurement probability (squared amplitude magnitude) at basis index i in sv.
 : prob_at:f64 sv:StateVec i:int
     L r G $ sv re $ i
     L m G $ sv im $ i
     + * $ r $ r * $ m $ m
 
+// Prompt: Print basis states from index i through 7 whose probability exceeds 1e-6 and return the accumulated total probability (or norm unchanged if i is 8 or greater).
 : print_state_loop:f64 sv:StateVec i:int norm:f64
     ? lt $ i 8
         L p @2 prob_at $ sv $ i
@@ -156,12 +177,14 @@ I io stdout
         @3 print_state_loop $ sv + $ i 1 + $ norm $ p
         $ norm
 
+// Prompt: Print the circuit title, all non-negligible basis states of sv, and their total probability to stdout, then return 0.
 : print_circuit:int title:str sv:StateVec
     . ) @0 stdout sc $ title "\n"
     L total @3 print_state_loop $ sv 0 0.0
     . ) @0 stdout sc "  total_prob=" sc str $ total "\n"
     0
 
+// Prompt: Simulate and print the GHZ, interference-plus-Toffoli, and phase-entanglement quantum circuits, then return 0.
 : main:int
     // Circuit 1: 3-qubit GHZ entangled state (|000> + |111>) / sqrt(2)
     L ghz @0 init_zero

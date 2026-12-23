@@ -1,10 +1,13 @@
+// Prompt: Compute deterministic net transaction totals across 8 parallel shards of 100,000 items each and print the reduced sum.
 // 06-parallel-shards in llmlang: 8 concurrent shards x 100,000 iterations = 800,000 items.
 // Uses explicit structured concurrency (`fan`) with bounded worker pool and ordered reduction.
 I io stdout
 
+// Prompt: Return the integer remainder of a divided by b; division by zero is undefined.
 : mod:int a:int b:int
     - $ a * / $ a $ b $ b
 
+// Prompt: Return the deterministic net amount for transaction id tx after tier discount and risk-based fee deduction.
 : tx_net:int tx:int
     L base + 100 @2 mod + * $ tx 73 19 9900
     L risk @2 mod + * $ tx 31 7 100
@@ -19,14 +22,17 @@ I io stdout
             - $ discounted + / * $ discounted 2 100 5
             - $ discounted + / * $ discounted 4 100 15
 
+// Prompt: Return acc plus the sum of tx_net for transactions base_tx + i up to n, or return acc unchanged if i >= n.
 : shard_loop:int base_tx:int i:int n:int acc:int
     ? lt $ i $ n
         @4 shard_loop $ base_tx + $ i 1 $ n + $ acc @1 tx_net + $ base_tx $ i
         $ acc
 
+// Prompt: Return the total net transaction amount for shard s covering 100,000 transactions.
 : run_shard:int s:int
     @4 shard_loop * $ s 100000 0 100000 0
 
+// Prompt: Fan out 8 parallel shard computations, reduce their totals in order, print the result to stdout, and return 0.
 : main:int
     // Explicit bounded 8-worker fan-out with deterministic ordered reduction (zero mutexes).
     L total fan 8 8 s @1 run_shard $ s acc val 0 + $ acc $ val

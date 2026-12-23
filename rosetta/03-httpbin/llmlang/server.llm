@@ -1,3 +1,4 @@
+// Prompt: Serve an httpbin-compatible HTTP server with health, echo, status, header, base64, and fallback routes.
 // 03-httpbin server in llmlang
 I http reply
 I http body
@@ -16,24 +17,28 @@ I err code
 # AnythingResp method:str id:str x_trace:str
 # ErrResp error:str
 
+// Prompt: Return s unchanged, or an empty string if s is null (0).
 : safe_str:str s:str
     . ? = $ s 0
         R ""
         0
     > s
 
+// Prompt: Reply to GET /livez with HTTP 200 and JSON status "live", returning the reply status code.
 : h_livez:int req:handle
     L r N LiveResp 1
     . S $ r status 0 "live"
     L j jpo $ r 0
     @4 reply > req 200 "Content-Type: application/json" > j
 
+// Prompt: Reply to GET /readyz with HTTP 200 and JSON status "ready", returning the reply status code.
 : h_readyz:int req:handle
     L r N LiveResp 1
     . S $ r status 0 "ready"
     L j jpo $ r 0
     @4 reply > req 200 "Content-Type: application/json" > j
 
+// Prompt: Reply to GET /get with HTTP 200 JSON echoing method, path, and X-Test-Header (empty string if missing), returning the reply status code.
 : h_get:int req:handle
     L h @1 safe_str hdr $ req "X-Test-Header"
     L r N GetResp 1
@@ -43,6 +48,7 @@ I err code
     L j jpo $ r 0
     @4 reply > req 200 "Content-Type: application/json" > j
 
+// Prompt: Reply to POST /post with HTTP 200 JSON echoing method, path, UTF-8 body text, and byte length, returning the reply status code.
 : h_post:int req:handle
     L raw @1 body $ req
     L blen @1 len $ raw
@@ -55,6 +61,7 @@ I err code
     L j jpo $ r 0
     @4 reply > req 200 "Content-Type: application/json" > j
 
+// Prompt: Reply to PUT /put with HTTP 200 JSON echoing method, path, UTF-8 body text, and byte length, returning the reply status code.
 : h_put:int req:handle
     L raw @1 body $ req
     L blen @1 len $ raw
@@ -67,6 +74,7 @@ I err code
     L j jpo $ r 0
     @4 reply > req 200 "Content-Type: application/json" > j
 
+// Prompt: Reply to DELETE /delete with HTTP 200 JSON echoing method and path, returning the reply status code.
 : h_delete:int req:handle
     L r N DeleteResp 1
     . S $ r method 0 "DELETE"
@@ -74,6 +82,7 @@ I err code
     L j jpo $ r 0
     @4 reply > req 200 "Content-Type: application/json" > j
 
+// Prompt: Reply with the requested HTTP status code (200..599) as JSON, or HTTP 400 if code_str is not a valid integer in range, returning the reply status code.
 : h_status:int req:handle code_str:str
     L c @1 int $ code_str
     L ec @0 code
@@ -91,6 +100,7 @@ I err code
     L j jpo $ r 0
     @4 reply > req $ c "Content-Type: application/json" > j
 
+// Prompt: Reply to GET /headers with HTTP 200 JSON echoing Authorization and X-Custom headers (empty strings if missing), returning the reply status code.
 : h_headers:int req:handle
     L auth @1 safe_str hdr $ req "Authorization"
     L custom @1 safe_str hdr $ req "X-Custom"
@@ -100,6 +110,7 @@ I err code
     L j jpo $ r 0
     @4 reply > req 200 "Content-Type: application/json" > j
 
+// Prompt: Reply to GET /base64/:value with HTTP 200 plain text decoded from base64, or HTTP 400 "invalid base64" on decode error, returning the reply status code.
 : h_base64:int req:handle encoded:str
     L dec_bytes @1 from_b64 $ encoded
     L ec @0 code
@@ -109,6 +120,7 @@ I err code
     L out @1 to_str > dec_bytes
     @4 reply > req 200 "Content-Type: text/plain" > out
 
+// Prompt: Reply to GET /anything/:id with HTTP 200 JSON echoing method, id, and X-Trace header (empty string if missing), returning the reply status code.
 : h_anything:int req:handle id:str
     L trace @1 safe_str hdr $ req "X-Trace"
     L r N AnythingResp 1
@@ -118,12 +130,14 @@ I err code
     L j jpo $ r 0
     @4 reply > req 200 "Content-Type: application/json" > j
 
+// Prompt: Reply to unmatched routes with HTTP 404 JSON error "not_found", returning the reply status code.
 : h_404:int req:handle
     L r N ErrResp 1
     . S $ r error 0 "not_found"
     L j jpo $ r 0
     @4 reply > req 404 "Content-Type: application/json" > j
 
+// Prompt: Return the PORT environment variable, or "8080" if unset or empty.
 : resolve_port:str
     L p env "PORT"
     . ? = $ p 0
@@ -134,6 +148,7 @@ I err code
         0
     > p
 
+// Prompt: Start the httpbin HTTP router on the resolved port and return 0 when the server stops.
 : main:int
     L port @0 resolve_port
     rt > port 10
