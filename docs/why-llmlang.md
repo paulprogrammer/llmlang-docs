@@ -29,7 +29,7 @@ Choosing a target language for an agent usually forces an uncomfortable trade-of
 
 `llmlang` uses affine consume-once ownership (`>` move, `$` borrow) lowered through a Typed Ownership HIR pass into direct-header atomic reference counting and automatic LIFO drops. There is no garbage collector and no lifetime-annotation syntax to wrestle with. Early returns (`R`) and forced-unwind panics (`!` caught by `^` or HTTP task boundaries) release every live local and temporary cleanly.
 
-When an agent violates ownership, types, or concurrency rules, the compiler emits structured diagnostics (`E000`-`E032` in `CODE (file:line): explanation` form, documented in [diagnostics.md](./diagnostics.md)). Because every error code has a frozen, actionable meaning under [STABILITY.md](../STABILITY.md), an agent can fix violations deterministically in one pass.
+When an agent violates ownership, types, or concurrency rules, the compiler emits structured diagnostics (`E000`-`E033` in `CODE (file:line): explanation` form, documented in [diagnostics.md](./diagnostics.md)). Because every error code has a frozen, actionable meaning under [STABILITY.md](../STABILITY.md), an agent can fix violations deterministically in one pass.
 
 ## 4. Native Performance Without `async`/`await` Coloring
 
@@ -41,7 +41,7 @@ Performance in `llmlang` comes from the data layout and runtime model rather tha
 ## 5. Business Logic Primitives Built In
 
 A surprising number of real-world service bugs come from glue code around money, JSON, and SQL:
-- **Exact fixed-point `money`**: Four-decimal fixed-point arithmetic (`%+`, `%-`, `%*`, `%/`) is a first-class type kept strictly separate from IEEE 754 `f64`, preventing floating-point rounding bugs in financial calculations.
+- **Exact fixed-point `money`**: Four-decimal fixed-point arithmetic (`💰+`, `💰-`, `💰*`, `💰/`) is a first-class type kept strictly separate from IEEE 754 `f64`, preventing floating-point rounding bugs in financial calculations.
 - **Structured data and database helpers**: Row JSON serialization (`jpo`, `jpa`), validated JSON unpacking (`ju`), compile-time-checked named SQL parameters (`:name`, `E025`), row helpers (`db insert`, `db get`), and in-memory inner hash joins (`jn`) remove large swaths of repetitive mapping code.
 - **Zero-boilerplate telemetry**: Tagging a function with `M "otel" "span_name"` instruments entry, exit, timing, and trace propagation automatically over an async exporter.
 

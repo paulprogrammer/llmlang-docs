@@ -4,10 +4,10 @@
 
 ## Core Reference
 - [LLM Specification](./LLM_SPEC.md): Complete high-density language grammar, prefix-arity AST, affine ownership, static types, `par`/`fan`/`pmap` structured concurrency, `chan:<T>` bounded channels, `rt` HTTP routing, and built-in module signatures.
-- [Stability Contract](./STABILITY.md): Frozen `1.x` SemVer guarantees across grammar, `.llmi` interfaces, `component.toml`, diagnostics `E000`-`E032`, `LlmDriverV1`, and `llm-mcp`.
+- [Stability Contract](./STABILITY.md): Frozen `2.x` SemVer guarantees across grammar, `.llmi` interfaces, `component.toml`, diagnostics `E000`-`E033`, `LlmDriverV1`, and `llm-mcp`.
 - [Why llmlang?](./docs/why-llmlang.md): Technical benefits, comparison matrix, and honest trade-offs versus mainstream languages for LLM and coding-agent workflows.
 - [Frequently Asked Questions](./docs/faq.md): Self-contained, answer-first Q&A structured for LLM search and RAG retrieval.
-- [Diagnostics Reference](./docs/diagnostics.md): Complete `E000`-`E032` compiler diagnostic codes.
+- [Diagnostics Reference](./docs/diagnostics.md): Complete `E000`-`E033` compiler diagnostic codes.
 
 ## Guides
 - [Setup Guide](./docs/setup.md): Installing prebuilt release tarballs or building from source.

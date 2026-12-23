@@ -2,6 +2,32 @@
 
 All notable changes to llmlang. Versions follow [SemVer](https://semver.org/) (see `docs/design/release-and-soak.md`); entries are grouped by kind, newest release first. Commit hashes point at the change itself.
 
+## [2.0.3] - 2026-12-23
+
+### Fixed
+- **Compile-time call arity checking (#35).** Rejected calls whose `@N` argument count does not match the callee's declared parameter count (for both local and imported functions) with `E024`, including both counts and the declared parameter signature (e.g., `'add' takes 2 arguments (a:int b:int); called with @1`). (`af19d6a`)
+
+## [2.0.2] - 2026-12-23
+
+### Fixed
+- **Test harness namespace isolation (#34).** Prefixed generated `llmlang test` runner locals with `__llmtest_`, emitted test entrypoints under synthetic `__llmtest_fn_<idx>` symbols so test functions named `t0`, `tname`, `t1`, `ok`, `stdout`, `stderr`, or `main` compile and run without colliding with the runner, and rejected user test names starting with `__llmtest_` with `E019`. (`cd7d292`)
+- **Actionable `E012` diagnostic for shadowed locals.** Tracked binding names in HIR lowering so calling a local value with `@` reports the shadowed identifier instead of a bare `E012`. (`cd7d292`)
+
+## [2.0.1] - 2026-12-23
+
+### Fixed
+- **Exact decimal parsing for `💰` money literals.** Parsed decimal money literals directly from source digits into 4-decimal fixed-point `i64` values instead of multiplying an `f64` by `10000.0` and truncating (which compiled values like `💰19.99`, `💰0.57`, and `💰1.13` to `19.9899`, `0.5699`, and `1.1299`). Literals with more than 4 decimal places or exceeding `i64` bounds now fail at compile time with `E001`. (`f05cff2`)
+
+## [2.0.0] - 2026-12-22
+
+Major release adding a modulo operator on `%` and moving `money` syntax to `💰`. Everything else frozen in `1.x` carries over unchanged into the `2.x` contract (`STABILITY.md`).
+
+### Breaking
+- **Money is spelled `💰`; `%` is modulo.** Replace `%12.50`, `%+ a b`, `%- a b`, `%* a b`, `%/ a b`, and `%str m` with `💰12.50`, `💰+ a b`, `💰- a b`, `💰* a b`, `💰/ a b`, and `💰str m`. Whitespace after `💰` is optional. The old forms fail with `E033`, which names the replacement, so modulo needs a space before a digit or operator (`% 10 3`). One old form cannot be detected: a spaced `% + a b`, which the 1.x pretty-printer (`patch_symbol`) emitted, now reads as modulo. Search for `% +`, `% -`, `% *`, and `% /` when upgrading.
+
+### Added
+- **Modulo operator (`% a b`).** Truncated remainder on `int` and `money`, with the sign following the dividend to match `/`. Traps on a zero divisor and `INT64_MIN % -1`; `f64` operands fail with `E024`.
+
 ## [1.1.1] - 2026-12-22
 
 Documentation sync release aligning `LLM_SPEC.md` (embedded in `llm-mcp`), guard specifications, and component/database/MCP guides with `1.1.0` security defaults (`fn` callback typing, generic `guard_deny` responses, duplicate `hdr` rejection, `fetch` SSRF blocking + opt-out variables, `pg` TLS warnings + TLS 1.2 min, `llm-mcp` `cwd` confinement, and new runtime caps). (`90fc883`)

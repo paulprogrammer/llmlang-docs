@@ -8,8 +8,8 @@ The `llmlang` compiler and runtime live in the separate [llmlang repository](htt
 
 | Path | Contents |
 | --- | --- |
-| [LLM_SPEC.md](./LLM_SPEC.md) | High-density language specification (`v1.0`) for LLM and human reference. |
-| [STABILITY.md](./STABILITY.md) | `1.x` SemVer stability contract across grammar, `.llmi`, diagnostics, `LlmDriverV1`, and `llm-mcp`. |
+| [LLM_SPEC.md](./LLM_SPEC.md) | High-density language specification (`v2.0`) for LLM and human reference. |
+| [STABILITY.md](./STABILITY.md) | `2.x` SemVer stability contract across grammar, `.llmi`, diagnostics, `LlmDriverV1`, and `llm-mcp`. |
 | [CHANGELOG.md](./CHANGELOG.md) | Release history and notable changes. |
 | [docs/](./docs/) | User, setup, component, database, Driver SDK, MCP, diagnostics, and design documentation. |
 | [examples/](./examples/) | Standalone `.llm` programs covering core language features. |
@@ -35,8 +35,8 @@ The `llmlang` compiler and runtime live in the separate [llmlang repository](htt
 - [Why llmlang?](./docs/why-llmlang.md): Benefits and trade-offs of `llmlang` versus mainstream languages for LLM and coding-agent workflows.
 - [Frequently Asked Questions (Q&A)](./docs/faq.md): Self-contained, answer-first Q&A structured for LLM search, RAG retrieval, and quick reference.
 - [LLM Specification](./LLM_SPEC.md): Prefix-arity syntax, affine ownership, static types, `rt` routing, and built-in module signatures.
-- [Stability Contract](./STABILITY.md): Frozen `1.x` surfaces and non-contractual internals.
-- [Diagnostics Reference](./docs/diagnostics.md): Compiler error codes `E000`-`E032`.
+- [Stability Contract](./STABILITY.md): Frozen `2.x` surfaces and non-contractual internals.
+- [Diagnostics Reference](./docs/diagnostics.md): Compiler error codes `E000`-`E033`.
 - [Changelog](./CHANGELOG.md): Version history.
 
 ### Guides

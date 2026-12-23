@@ -8,7 +8,7 @@ Every service in the Rosetta dataset provides an equivalent implementation in ea
 
 | Directory | Language / Runtime |
 | --- | --- |
-| `llmlang/` | `llmlang` (`1.x`) |
+| `llmlang/` | `llmlang` (`2.x`) |
 | `go/` | Go |
 | `python/` | Python 3 |
 | `nodejs/` | Node.js |

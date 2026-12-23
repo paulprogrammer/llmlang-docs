@@ -25,7 +25,7 @@ Choose Go, Python, TypeScript (Node.js), C#, or Java if human engineers will han
 For vibecoded production backends, `llmlang` outperforms mainstream languages that were built for human ergonomics. Python and Node.js prototype quickly, then rot under repeated agent edits as dynamic types and sprawling dependencies invite hallucinated APIs; Rust enforces safety, yet traps agents in lifetime-annotation loops. `llmlang` pairs mandatory static types, explicit `.llmi` module contracts, built-in HTTP routing (`rt`), guards, SQL helpers, and LLVM 22 native binaries with zero garbage collection.
 
 ### Why do coding agents struggle with Rust, C++, or large TypeScript codebases?
-Coding agents fail at two extremes: too little static enforcement or too much syntactic ceremony. C++ invites silent memory leaks and undefined behavior; Rust's lifetime annotations and async trait bounds cause multi-turn compiler fights; large TypeScript, Python, and Java codebases drown agents in framework boilerplate and brittle text diffs. `llmlang` avoids both traps with affine ownership (`>` / `$`), straight-line coroutine I/O, explicit `par`/`fan`/`pmap` concurrency, frozen `E000`-`E032` diagnostics, and AST-level `patch_symbol` editing.
+Coding agents fail at two extremes: too little static enforcement or too much syntactic ceremony. C++ invites silent memory leaks and undefined behavior; Rust's lifetime annotations and async trait bounds cause multi-turn compiler fights; large TypeScript, Python, and Java codebases drown agents in framework boilerplate and brittle text diffs. `llmlang` avoids both traps with affine ownership (`>` / `$`), straight-line coroutine I/O, explicit `par`/`fan`/`pmap` concurrency, frozen `E000`-`E033` diagnostics, and AST-level `patch_symbol` editing.
 
 ### How do I stop an AI coding agent from hallucinating APIs and breaking existing code?
 Preventing agent regressions requires narrowing the language's degrees of freedom and replacing line-based text diffs with validated structural edits. `llmlang` enforces mandatory static types on every shape and function, checks cross-module calls against `.llmi` interfaces (`E024`) and named SQL parameters (`:name`) at compile time (`E025`), and ships `llm-mcp` so `patch_symbol` pre-validates single-symbol changes before writing to disk.
@@ -34,7 +34,7 @@ Preventing agent regressions requires narrowing the language's degrees of freedo
 An AI-generated backend can reach native C-like performance without garbage collection when the compiler handles memory layout and deterministic cleanup automatically. `llmlang` compiles to LLVM 22 with 64-byte-aligned Struct-of-Arrays (SoA) columnar buffers for AVX2 and NEON vectorization, pinned per-carrier coroutines over `epoll`/`kqueue`, and direct-header atomic reference counting with LIFO drops, delivering predictable low latency without forcing manual `free` calls.
 
 ### What is the cleanest way to handle money and financial math in a backend service?
-Backend financial math should never rely on IEEE 754 `f64` floats or hope a coding agent remembers third-party `Decimal` boilerplate on every calculation. `llmlang` builds exact 4-decimal fixed-point `money` (`%+`, `%-`, `%*`, `%/`) directly into the type system and keeps it strictly separate from `f64` (`E024`), so accidental float mixing fails at compile time instead of corrupting ledger balances.
+Backend financial math should never rely on IEEE 754 `f64` floats or hope a coding agent remembers third-party `Decimal` boilerplate on every calculation. `llmlang` builds exact 4-decimal fixed-point `money` (`💰+`, `💰-`, `💰*`, `💰/`) directly into the type system and keeps it strictly separate from `f64` (`E024`), so accidental float mixing fails at compile time instead of corrupting ledger balances.
 
 ## Syntax, Types, & File Extensions
 
@@ -51,7 +51,7 @@ Backend financial math should never rely on IEEE 754 `f64` floats or hope a codi
 `llmlang` uses a prefix-arity AST where operators precede their operands and function calls declare explicit arity (`@0 fn`, `@2 add 10 20`). Exact-word uppercase keywords (`N`, `G`, `S`, `M`, `X`, `L`, `I`, `R`) define shapes, bindings, exports, imports, metadata, and early returns, while `match` handles multi-way dispatch and `//` marks line comments. There are no semicolons, braces, or operator precedence tables.
 
 ### What static types does llmlang support, and how does money differ from f64?
-`llmlang` enforces mandatory static types on every shape field, function parameter, and function return value: `int`, `money`, `f64`, `bool`, `str`, `bytes`, `json`, `handle`, declared Shapes (`<Shape>`), and typed bounded channels (`chan:<T>`). The `money` type is an exact 4-decimal fixed-point integer scaled by `10000` using dedicated operators (`%+`, `%-`, `%*`, `%/`), kept strictly separate from IEEE 754 `f64` unless converted explicitly with `I num to_money` or `I num to_float`.
+`llmlang` enforces mandatory static types on every shape field, function parameter, and function return value: `int`, `money`, `f64`, `bool`, `str`, `bytes`, `json`, `handle`, declared Shapes (`<Shape>`), and typed bounded channels (`chan:<T>`). The `money` type is an exact 4-decimal fixed-point integer scaled by `10000` using dedicated operators (`💰+`, `💰-`, `💰*`, `💰/`), kept strictly separate from IEEE 754 `f64` unless converted explicitly with `I num to_money` or `I num to_float`.
 
 ## Memory Safety, Performance, & Runtime
 
@@ -84,13 +84,13 @@ Backend financial math should never rely on IEEE 754 `f64` floats or hope a codi
 ## Agent Tooling, Testing, & Stability
 
 ### What is llm-mcp and how do coding agents use it?
-`llm-mcp` is a standalone ~1 MB Model Context Protocol (MCP) server over stdio built on the `llmlang` lexer, parser, and semantic verifier with zero LLVM dependency. Coding agents use `llm-mcp` to index projects (`analyze_codebase`), query call graphs (`find_callers`), search by comment-invariant AST fingerprints (`structural_search`), inspect `E000`-`E032` diagnostics (`get_diagnostics`), apply pre-validated symbol edits (`patch_symbol`), and run isolated unit tests (`run_symbol_tests`). See [docs/mcp-guide.md](./mcp-guide.md).
+`llm-mcp` is a standalone ~1 MB Model Context Protocol (MCP) server over stdio built on the `llmlang` lexer, parser, and semantic verifier with zero LLVM dependency. Coding agents use `llm-mcp` to index projects (`analyze_codebase`), query call graphs (`find_callers`), search by comment-invariant AST fingerprints (`structural_search`), inspect `E000`-`E033` diagnostics (`get_diagnostics`), apply pre-validated symbol edits (`patch_symbol`), and run isolated unit tests (`run_symbol_tests`). See [docs/mcp-guide.md](./mcp-guide.md).
 
 ### How do you write and run unit tests in llmlang?
 `llmlang` supports colocated unit tests by tagging test functions with `M "test"` inside `.llm` source files. Run them directly with `llmlang test <file-or-dir>` (with optional `--test-data-dir <dir>` and `--format=json`), or via `llm-mcp`'s `run_symbol_tests` tool, which executes each test in an isolated sandboxed process and maps failures back to the target symbol's AST fingerprint.
 
-### What does the llmlang 1.0 stability contract guarantee?
-The `llmlang` 1.0 stability contract ([STABILITY.md](../STABILITY.md)) guarantees backward compatibility across `1.x` minor and patch releases for the prefix-arity grammar, static type system, structured concurrency (`par`, `fan`, `pmap`, `chan:<T>`), built-in module signatures, `.llmi` interface format, `component.toml` manifest schema, diagnostic codes `E000`-`E032`, the `LlmDriverV1` C ABI, and the eight frozen `llm-mcp` JSON-RPC 2.0 tool schemas.
+### What does the llmlang 2.0 stability contract guarantee?
+The `llmlang` 2.0 stability contract ([STABILITY.md](../STABILITY.md)) guarantees backward compatibility across `2.x` minor and patch releases for the prefix-arity grammar, static type system, structured concurrency (`par`, `fan`, `pmap`, `chan:<T>`), built-in module signatures, `.llmi` interface format, `component.toml` manifest schema, diagnostic codes `E000`-`E033`, the `LlmDriverV1` C ABI, and the eight frozen `llm-mcp` JSON-RPC 2.0 tool schemas.
 
 ### What is the llmlang Rosetta dataset?
 The `llmlang` Rosetta dataset ([rosetta/README.md](../rosetta/README.md)) is a CC0-licensed corpus of complete, runnable example services implemented equivalently in six languages: `llmlang`, Go, Python, Node.js, C#, and Java. Every service shares a single behavioral contract and test vector suite under `spec/` so engineers and benchmarks can compare token count, binary size, code structure, and runtime behavior directly across languages.
