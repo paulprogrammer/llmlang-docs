@@ -683,7 +683,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '\t' ||
           lookahead == '\n' ||
           lookahead == '\r' ||
-          lookahead == ' ') SKIP(0);
+          lookahead == ' ') SKIP(45);
       if (('0' <= lookahead && lookahead <= '9')) ADVANCE(58);
       if (('!' <= lookahead && lookahead <= '&') ||
           ('(' <= lookahead && lookahead <= '+') ||
@@ -917,6 +917,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 48:
       ACCEPT_TOKEN(sym_raw_string);
+      if (lookahead == '"') ADVANCE(48);
       END_STATE();
     case 49:
       ACCEPT_TOKEN(sym_string);

@@ -36,7 +36,8 @@ module.exports = grammar({
 
     comment: (_) => token(seq("//", /[^\n]*/)),
 
-    raw_string: (_) => token(seq('"""', repeat(choice(/[^"]/, /"[^"]/, /""[^"]/)), '"""')),
+    // A longer closing run is content quotes plus the terminator: """say "hi"""".
+    raw_string: (_) => token(seq('"""', repeat(choice(/[^"]/, /"[^"]/, /""[^"]/)), /"""+/)),
 
     string: (_) =>
       token(
@@ -62,7 +63,8 @@ module.exports = grammar({
     typed_binding: ($) =>
       seq(
         field("name", $.identifier),
-        ":",
+        // Glued only: "x:int" is a binding, while a spaced ":" starts a definition.
+        token.immediate(prec(1, ":")),
         field("type", $.type_name)
       ),
 
