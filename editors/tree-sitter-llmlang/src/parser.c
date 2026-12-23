@@ -669,19 +669,17 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
   switch (state) {
     case 0:
       if (eof) ADVANCE(46);
-      ADVANCE_MAP(
-        '"', 1,
-        '%', 6,
-        '-', 70,
-        '/', 69,
-        ':', 62,
-        '@', 59,
-        '^', 71,
-        't', 73,
-        '$', 67,
-        '>', 67,
-        '~', 67,
-      );
+      if (lookahead == '"') ADVANCE(1);
+      if (lookahead == '-') ADVANCE(70);
+      if (lookahead == '/') ADVANCE(69);
+      if (lookahead == ':') ADVANCE(62);
+      if (lookahead == '@') ADVANCE(59);
+      if (lookahead == '^') ADVANCE(71);
+      if (lookahead == 't') ADVANCE(73);
+      if (lookahead == 0x1f4b0) ADVANCE(6);
+      if (lookahead == '$' ||
+          lookahead == '>' ||
+          lookahead == '~') ADVANCE(67);
       if (lookahead == '\t' ||
           lookahead == '\n' ||
           lookahead == '\r' ||
@@ -736,6 +734,8 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '*' ||
           lookahead == '+' ||
           lookahead == '/') ADVANCE(53);
+      if (('\t' <= lookahead && lookahead <= '\r') ||
+          lookahead == ' ') ADVANCE(6);
       if (('0' <= lookahead && lookahead <= '9')) ADVANCE(55);
       END_STATE();
     case 7:
@@ -881,18 +881,16 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 45:
       if (eof) ADVANCE(46);
-      ADVANCE_MAP(
-        '"', 1,
-        '%', 6,
-        '-', 70,
-        '/', 69,
-        '@', 59,
-        '^', 71,
-        't', 73,
-        '$', 67,
-        '>', 67,
-        '~', 67,
-      );
+      if (lookahead == '"') ADVANCE(1);
+      if (lookahead == '-') ADVANCE(70);
+      if (lookahead == '/') ADVANCE(69);
+      if (lookahead == '@') ADVANCE(59);
+      if (lookahead == '^') ADVANCE(71);
+      if (lookahead == 't') ADVANCE(73);
+      if (lookahead == 0x1f4b0) ADVANCE(6);
+      if (lookahead == '$' ||
+          lookahead == '>' ||
+          lookahead == '~') ADVANCE(67);
       if (lookahead == '\t' ||
           lookahead == '\n' ||
           lookahead == '\r' ||

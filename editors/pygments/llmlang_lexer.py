@@ -1,4 +1,4 @@
-"""Pygments lexer for llmlang v1.0 (.llm, .llmi).
+"""Pygments lexer for llmlang v2.0 (.llm, .llmi).
 
 License: CC0 1.0 Universal
 """
@@ -44,8 +44,8 @@ class LlmLangLexer(RegexLexer):
                 r"([A-Za-z_][A-Za-z0-9_]*)(:)((?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|fn|[A-Z][A-Za-z0-9_]*))\b",
                 bygroups(Name.Variable, Punctuation, Keyword.Type),
             ),
-            (r"%(?:str|[+\-*/])", Operator),
-            (r"%-?[0-9]+(?:\.[0-9]+)?", Number.Float),
+            (r"💰\s*-?[0-9]+(?:\.[0-9]+)?", Number.Float),
+            (r"💰\s*(?:str\b|[+\-*/])", Operator),
             (r"-?[0-9]+\.[0-9]+\b", Number.Float),
             (r"-?[0-9]+\b", Number.Integer),
             (
@@ -124,7 +124,7 @@ class LlmLangLexer(RegexLexer):
                 Keyword.Type,
             ),
             (r"[>$~](?=\s)", Operator),
-            (r"[+\-*/=<&|?!^`.():#]", Operator),
+            (r"[+\-*/%=<&|?!^`.():#]", Operator),
             (r"[A-Z][A-Za-z0-9_]+", Name.Class),
             (r"[a-z_][A-Za-z0-9_]*", Name.Variable),
         ]

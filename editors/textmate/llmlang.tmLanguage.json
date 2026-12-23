@@ -102,12 +102,12 @@
     "money": {
       "patterns": [
         {
-          "name": "keyword.operator.money.llmlang",
-          "match": "%(?:str|[+\\-*/])"
+          "name": "constant.numeric.money.llmlang",
+          "match": "💰\\s*-?[0-9]+(?:\\.[0-9]+)?"
         },
         {
-          "name": "constant.numeric.money.llmlang",
-          "match": "%-?[0-9]+(?:\\.[0-9]+)?"
+          "name": "keyword.operator.money.llmlang",
+          "match": "💰\\s*(?:str\\b|[+\\-*/])"
         }
       ]
     },
@@ -186,7 +186,7 @@
       "patterns": [
         {
           "name": "keyword.operator.llmlang",
-          "match": "(?:^|\\s)(?:[+\\-*/=<&|?!^`.():#])(?=\\s|$)"
+          "match": "(?:^|\\s)(?:[+\\-*/%=<&|?!^`.():#])(?=\\s|$)"
         }
       ]
     }

@@ -1,6 +1,6 @@
 # Editor & Syntax Highlighting Rulesets
 
-Syntax highlighting definitions for `llmlang` v1.0 (`.llm` source files and `.llmi` module interface files), dedicated to the public domain under [CC0 1.0 Universal](../LICENSE).
+Syntax highlighting definitions for `llmlang` v2.0 (`.llm` source files and `.llmi` module interface files), dedicated to the public domain under [CC0 1.0 Universal](../LICENSE).
 
 ## Supported Editors & Frameworks
 

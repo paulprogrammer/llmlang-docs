@@ -62,13 +62,13 @@ export default function llmlang(hljs) {
         match: /:(?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|fn|[A-Z][A-Za-z0-9_]*)\b/,
       },
       {
-        scope: "operator",
-        match: /%(?:str|[+\-*/])|->|\btn[+-]/,
+        scope: "number",
+        match: /💰\s*-?[0-9]+(?:\.[0-9]+)?/,
+        relevance: 5,
       },
       {
-        scope: "number",
-        match: /%-?[0-9]+(?:\.[0-9]+)?/,
-        relevance: 5,
+        scope: "operator",
+        match: /💰\s*(?:str\b|[+\-*/])|->|\btn[+-]/,
       },
       {
         scope: "number",
@@ -88,7 +88,7 @@ export default function llmlang(hljs) {
       },
       {
         scope: "operator",
-        match: /(?:^|\s)[+\-*/=<&|?!^`.():#](?=\s|$)/,
+        match: /(?:^|\s)[+\-*/%=<&|?!^`.():#](?=\s|$)/,
       },
     ],
   };

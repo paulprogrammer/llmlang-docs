@@ -200,27 +200,40 @@
     "money_operator": {
       "type": "TOKEN",
       "content": {
-        "type": "CHOICE",
+        "type": "SEQ",
         "members": [
           {
             "type": "STRING",
-            "value": "%str"
+            "value": "💰"
           },
           {
-            "type": "STRING",
-            "value": "%+"
+            "type": "PATTERN",
+            "value": "\\s*"
           },
           {
-            "type": "STRING",
-            "value": "%-"
-          },
-          {
-            "type": "STRING",
-            "value": "%*"
-          },
-          {
-            "type": "STRING",
-            "value": "%/"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "str"
+              },
+              {
+                "type": "STRING",
+                "value": "+"
+              },
+              {
+                "type": "STRING",
+                "value": "-"
+              },
+              {
+                "type": "STRING",
+                "value": "*"
+              },
+              {
+                "type": "STRING",
+                "value": "/"
+              }
+            ]
           }
         ]
       }
@@ -228,8 +241,21 @@
     "money_literal": {
       "type": "TOKEN",
       "content": {
-        "type": "PATTERN",
-        "value": "%-?[0-9]+(\\.[0-9]+)?"
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "💰"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\s*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "-?[0-9]+(\\.[0-9]+)?"
+          }
+        ]
       }
     },
     "float_literal": {
@@ -591,6 +617,10 @@
           {
             "type": "STRING",
             "value": "/"
+          },
+          {
+            "type": "STRING",
+            "value": "%"
           },
           {
             "type": "STRING",

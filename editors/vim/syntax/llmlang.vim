@@ -1,5 +1,5 @@
 " Vim syntax file
-" Language: llmlang (v1.0)
+" Language: llmlang (v2.0)
 " Extensions: *.llm, *.llmi
 " License: CC0 1.0 Universal
 
@@ -42,8 +42,8 @@ syn match llmApply /@[0-9]*\s\+[A-Za-z_][A-Za-z0-9_]*/
 syn match llmDeBruijn /\^[0-9]\+\>/
 
 " Money operators & literals
-syn match llmMoneyOp /%\(str\|[+\-*/]\)/
-syn match llmMoney /%-\?[0-9]\+\(\.[0-9]\+\)\?/
+syn match llmMoneyOp /💰\s*\(str\>\|[+\-*/]\)/
+syn match llmMoney /💰\s*-\?[0-9]\+\(\.[0-9]\+\)\?/
 
 " Numbers
 syn match llmFloat /\<-\?[0-9]\+\.[0-9]\+\>/
@@ -51,7 +51,7 @@ syn match llmInt /\<-\?[0-9]\+\>/
 
 " Ownership sigils & prefix operators
 syn match llmOwnership /\(^\|\s\)[>$~]\ze\s/
-syn match llmOperator /\(^\|\s\)[+\-*/=<&|?!^`.():#]\ze\(\s\|$\)/
+syn match llmOperator /\(^\|\s\)[+\-*/%=<&|?!^`.():#]\ze\(\s\|$\)/
 
 hi def link llmComment Comment
 hi def link llmRawString String

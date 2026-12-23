@@ -1,5 +1,5 @@
 /**
- * Prism.js language definition for llmlang v1.0 (.llm, .llmi)
+ * Prism.js language definition for llmlang v2.0 (.llm, .llmi)
  * License: CC0 1.0 Universal
  */
 (function (Prism) {
@@ -44,13 +44,13 @@
         "class-name": /[A-Za-z_][A-Za-z0-9_]*/,
       },
     },
-    "money-operator": {
-      pattern: /%(?:str|[+\-*/])/,
-      alias: "operator",
-    },
     money: {
-      pattern: /%-?\d+(?:\.\d+)?/,
+      pattern: /💰\s*-?\d+(?:\.\d+)?/,
       alias: "number",
+    },
+    "money-operator": {
+      pattern: /💰\s*(?:str\b|[+\-*/])/,
+      alias: "operator",
     },
     number: /(?<![A-Za-z0-9_])-?\d+(?:\.\d+)?\b/,
     apply: {
@@ -66,7 +66,7 @@
     builtin:
       /\b(?:tn[+-]|http|srv|hdr|env|fo|jpo|jpa|jp|ju|oe|sl|sc|ss|sf|sr|sp|tns|tn|tz|tg|ts|str|gt|lt|xor)\b/,
     "class-name": /\b(?:int|money|f64|bool|str|bytes|json|handle|fn)\b/,
-    operator: /->|(?<![A-Za-z0-9_])[>$~](?=\s)|(?:^|\s)[+\-*/=<&|?!^`.():#](?=\s|$)/,
+    operator: /->|(?<![A-Za-z0-9_])[>$~](?=\s)|(?:^|\s)[+\-*/%=<&|?!^`.():#](?=\s|$)/,
   };
 
   Prism.languages.llm = Prism.languages.llmlang;

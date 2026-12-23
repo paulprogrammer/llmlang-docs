@@ -1,4 +1,4 @@
-// Tree-sitter grammar for llmlang v1.0 (.llm, .llmi)
+// Tree-sitter grammar for llmlang v2.0 (.llm, .llmi)
 // License: CC0 1.0 Universal
 module.exports = grammar({
   name: "llmlang",
@@ -50,8 +50,8 @@ module.exports = grammar({
     ffi_directive: (_) => token("@ffi"),
     arrow: (_) => token("->"),
 
-    money_operator: (_) => token(choice("%str", "%+", "%-", "%*", "%/")),
-    money_literal: (_) => token(/%-?[0-9]+(\.[0-9]+)?/),
+    money_operator: (_) => token(seq("💰", /\s*/, choice("str", "+", "-", "*", "/"))),
+    money_literal: (_) => token(seq("💰", /\s*/, /-?[0-9]+(\.[0-9]+)?/)),
 
     float_literal: (_) => token(/-?[0-9]+\.[0-9]+/),
     int_literal: (_) => token(/-?[0-9]+/),
@@ -131,6 +131,7 @@ module.exports = grammar({
           "-",
           "*",
           "/",
+          "%",
           "=",
           "<",
           "&",
