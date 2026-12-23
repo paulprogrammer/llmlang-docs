@@ -1,6 +1,6 @@
 # 04-money-precision
 
-Demonstrates how naive IEEE 754 floating-point arithmetic (`float64` / `double` / JS `number`) silently corrupts financial reconciliation, and how `llmlang`'s built-in 4-decimal fixed-point `money` type (`%+`, `%-`, `%*`, `%/`) prevents the failure without external libraries or decimal boilerplate.
+Demonstrates how naive IEEE 754 floating-point arithmetic (`float64` / `double` / JS `number`) silently corrupts financial reconciliation, and how `llmlang`'s built-in 4-decimal fixed-point `money` type (`💰+`, `💰-`, `💰*`, `💰/`) prevents the failure without external libraries or decimal boilerplate.
 
 ## Financial Scenario
 
@@ -14,7 +14,7 @@ Demonstrates how naive IEEE 754 floating-point arithmetic (`float64` / `double` 
 - After `10,000` debits, `balance` is `1.2754242106893798e-11` (`!= 0.0`), failing end-of-day zero-balance reconciliation.
 
 ### How Each Language Handles It
-- **`llmlang`**: Uses built-in `money` literals (`%0.10`, `%19.90`, `%0.0850`) and fixed-point operators (`%+`, `%-`, `%*`). The compiler also blocks accidental mixing of `f64` and `money` with `E024`.
+- **`llmlang`**: Uses built-in `money` literals (`💰0.10`, `💰19.90`, `💰0.0850`) and fixed-point operators (`💰+`, `💰-`, `💰*`). The compiler also blocks accidental mixing of `f64` and `money` with `E024`.
 - **Go, Python, Node.js, C#, Java**: Each implementation runs both the naive `float64`/`double`/`number` path (demonstrating the exact reconciliation failure) and a safe fixed-point/decimal path (`int64` scaled by `10000` in Go/Node.js, `decimal.Decimal` in Python, `decimal` in C#, `BigDecimal` in Java).
 
 ## Verification

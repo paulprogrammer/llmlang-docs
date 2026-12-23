@@ -5,21 +5,21 @@ I io stdout
 
 // Prompt: Return the exact fixed-point total for a single invoice including fee, item price, and 8.5% tax.
 : invoice_total:money
-    L fee %+ %0.10 %0.20
-    L item %19.90
-    L tax %* $ item %0.0850
-    %+ $ fee %+ $ item $ tax
+    L fee 💰+ 💰0.10 💰0.20
+    L item 💰19.90
+    L tax 💰* $ item 💰0.0850
+    💰+ $ fee 💰+ $ item $ tax
 
 // Prompt: Return bal increased by invoice_total for each step from i up to n, or return bal unchanged if i >= n.
 : credit_loop:money bal:money i:int n:int
     ? lt $ i $ n
-        @3 credit_loop %+ $ bal @0 invoice_total + $ i 1 $ n
+        @3 credit_loop 💰+ $ bal @0 invoice_total + $ i 1 $ n
         $ bal
 
 // Prompt: Return bal decreased by invoice_total for each step from i up to n, or return bal unchanged if i >= n.
 : debit_loop:money bal:money i:int n:int
     ? lt $ i $ n
-        @3 debit_loop %- $ bal @0 invoice_total + $ i 1 $ n
+        @3 debit_loop 💰- $ bal @0 invoice_total + $ i 1 $ n
         $ bal
 
 // Prompt: Return "true" if b is true, or "false" otherwise.
@@ -30,12 +30,12 @@ I io stdout
 
 // Prompt: Run fixed-point fee, 10,000-credit, and 10,000-debit exactness checks, print the summary to stdout, and return 0.
 : main:int
-    L fee %+ %0.10 %0.20
-    L fee_ok = $ fee %0.30
-    L after_credits @3 credit_loop %0.00 0 10000
-    L credits_ok = $ after_credits %218915.00
+    L fee 💰+ 💰0.10 💰0.20
+    L fee_ok = $ fee 💰0.30
+    L after_credits @3 credit_loop 💰0.00 0 10000
+    L credits_ok = $ after_credits 💰218915.00
     L after_debits @3 debit_loop $ after_credits 0 10000
-    L zero_ok = $ after_debits %0.00
+    L zero_ok = $ after_debits 💰0.00
 
-    . ) @0 stdout sc "safe:   fee_exact=" sc @1 bool_str $ fee_ok sc " credits=" sc %str $ after_credits sc " credits_exact=" sc @1 bool_str $ credits_ok sc " balance=" sc %str $ after_debits sc " zero_exact=" sc @1 bool_str $ zero_ok "\n"
+    . ) @0 stdout sc "safe:   fee_exact=" sc @1 bool_str $ fee_ok sc " credits=" sc 💰str $ after_credits sc " credits_exact=" sc @1 bool_str $ credits_ok sc " balance=" sc 💰str $ after_debits sc " zero_exact=" sc @1 bool_str $ zero_ok "\n"
     0

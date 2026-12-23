@@ -160,7 +160,7 @@ I num to_money
 
 // Prompt: Format float x as a 4-decimal fixed-point string.
 : fmt4:str x:f64
-    %str @1 to_money $ x
+    💰str @1 to_money $ x
 
 // Prompt: Print basis states from i through 7 with probability above 1e-6 and return the accumulated total probability norm, or return norm unchanged if i >= 8.
 : print_state_loop:f64 sv:StateVec i:int norm:f64
