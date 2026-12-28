@@ -4,7 +4,17 @@
 
 Prebuilt release tarballs (`llmlang-<platform>.tar.gz`) bundle the compiler (`llmlang`), standalone MCP server (`llm-mcp`), driver (`llm-clang`), prebuilt static runtime/component archives (`runtime/libllm_rt.a`, `runtime/libllm_components.a`), component interfaces (`lib/`), and plain-text copies of the language spec for agent prompts (`spec/`). Unpacking the archive gives a ready-to-link toolchain without installing Rust or Cargo:
 
+| Platform | Tarball | The compiler needs |
+| :--- | :--- | :--- |
+| Linux x86_64 | `llmlang-linux-x86_64.tar.gz` | glibc 2.39 or later (Ubuntu 24.04, Debian 13), `libzstd`, `zlib`, `libstdc++` |
+| Linux arm64 | `llmlang-linux-arm64.tar.gz` | Same as Linux x86_64 |
+| Alpine x86_64 | `llmlang-alpine-x86_64.tar.gz` | LLVM 22 shared library (`libLLVM.so.22.1`, from `apk add llvm22-libs`) |
+| macOS arm64 | `llmlang-macos-arm64.tar.gz` | Homebrew `z3` and `zstd` (`brew install z3 zstd`) |
+
+The macOS compiler loads z3 by exact version. The v2.1.0 build expects `libz3.5.5.dylib`, so a different Homebrew z3 version stops `llmlang` from starting with a `Library not loaded` error. In that case, build from source (§1). On an older Linux distribution, build from source as well. `llm-mcp` does not need z3 or LLVM on any platform.
+
 ```bash
+mkdir -p /opt/llmlang
 tar -xzf llmlang-<platform>.tar.gz -C /opt/llmlang
 ln -sf /opt/llmlang/llm-clang /opt/llmlang/llmlang /opt/llmlang/llm-mcp /usr/local/bin/
 llm-clang app.llm -o app
