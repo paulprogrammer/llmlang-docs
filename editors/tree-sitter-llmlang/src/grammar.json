@@ -59,6 +59,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "row_access"
+        },
+        {
+          "type": "SYMBOL",
           "name": "upper_keyword"
         },
         {
@@ -83,7 +87,15 @@
         },
         {
           "type": "SYMBOL",
+          "name": "guard_operator"
+        },
+        {
+          "type": "SYMBOL",
           "name": "prefix_operator"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "group_bracket"
         },
         {
           "type": "SYMBOL",
@@ -94,6 +106,26 @@
           "name": "identifier"
         }
       ]
+    },
+    "doc_comment": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "///"
+            },
+            {
+              "type": "PATTERN",
+              "value": "[^\\n]*"
+            }
+          ]
+        }
+      }
     },
     "comment": {
       "type": "TOKEN",
@@ -318,6 +350,46 @@
         }
       ]
     },
+    "row_access": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "object",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "PREC",
+            "value": 1,
+            "content": {
+              "type": "STRING",
+              "value": "."
+            }
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "field",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "IMMEDIATE_TOKEN",
+              "content": {
+                "type": "PATTERN",
+                "value": "[A-Za-z_][A-Za-z0-9_]*"
+              }
+            },
+            "named": true,
+            "value": "field_name"
+          }
+        }
+      ]
+    },
     "type_name": {
       "type": "TOKEN",
       "content": {
@@ -339,6 +411,10 @@
         {
           "type": "STRING",
           "value": "S"
+        },
+        {
+          "type": "STRING",
+          "value": "A"
         },
         {
           "type": "STRING",
@@ -543,6 +619,18 @@
         },
         {
           "type": "STRING",
+          "value": "ge"
+        },
+        {
+          "type": "STRING",
+          "value": "le"
+        },
+        {
+          "type": "STRING",
+          "value": "ne"
+        },
+        {
+          "type": "STRING",
           "value": "xor"
         }
       ]
@@ -603,6 +691,26 @@
           }
         ]
       }
+    },
+    "guard_operator": {
+      "type": "TOKEN",
+      "content": {
+        "type": "STRING",
+        "value": "?!"
+      }
+    },
+    "group_bracket": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
     },
     "prefix_operator": {
       "type": "TOKEN",
@@ -704,6 +812,10 @@
     {
       "type": "PATTERN",
       "value": "[ \\t\\r\\n]+"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "doc_comment"
     },
     {
       "type": "SYMBOL",

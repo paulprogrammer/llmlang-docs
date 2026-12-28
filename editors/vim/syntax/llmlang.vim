@@ -1,5 +1,5 @@
 " Vim syntax file
-" Language: llmlang (v2.0)
+" Language: llmlang (v2.1)
 " Extensions: *.llm, *.llmi
 " License: CC0 1.0 Universal
 
@@ -11,6 +11,7 @@ syn case match
 
 " Comments
 syn match llmComment "//.*$" contains=@Spell
+syn match llmDocComment "///.*$" contains=@Spell
 
 " Strings (raw multiline and double-quoted)
 syn region llmRawString start=+"""+ end=+"""+
@@ -22,12 +23,12 @@ syn match llmDirective "@ffi\>"
 syn match llmArrow "->"
 
 " Exact-word uppercase keywords
-syn keyword llmUpperKeyword N G S M X L I R
+syn keyword llmUpperKeyword N G S A M X L I R
 
 " Reserved lowercase keywords
 syn keyword llmConcurrency par fan pmap chan csend csend_to crecv crecv_to cclose
 syn keyword llmControl match map flt jn rt
-syn keyword llmBuiltin http srv hdr env fo jp jpo jpa ju oe sl sc ss sf sr sp tn tns tz tg ts str gt lt xor
+syn keyword llmBuiltin http srv hdr env fo jp jpo jpa ju oe sl sc ss sf sr sp tn tns tz tg ts str gt lt ge le ne xor
 syn match llmBuiltin "\<tn[+-]"
 
 " Built-in static types
@@ -51,9 +52,16 @@ syn match llmInt /\<-\?[0-9]\+\>/
 
 " Ownership sigils & prefix operators
 syn match llmOwnership /\(^\|\s\)[>$~]\ze\s/
-syn match llmOperator /\(^\|\s\)[+\-*/%=<&|?!^`.():#]\ze\(\s\|$\)/
+syn match llmOperator /\(^\|\s\)\(?!\|[+\-*/%=<&|?!^`.():#]\)\ze\(\s\|$\)/
+
+" Row-0 shape access (x.field) and optional grouping
+syn match llmField /\w\@<=\.\h\w*/
+syn match llmGroup /[\[\]]/
 
 hi def link llmComment Comment
+hi def link llmDocComment SpecialComment
+hi def link llmField Identifier
+hi def link llmGroup Delimiter
 hi def link llmRawString String
 hi def link llmString String
 hi def link llmEscape SpecialChar

@@ -15,9 +15,40 @@
     "fields": {}
   },
   {
+    "type": "group_bracket",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "primitive_type",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "row_access",
+    "named": true,
+    "fields": {
+      "field": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "field_name",
+            "named": true
+          }
+        ]
+      },
+      "object": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
   },
   {
     "type": "source_file",
@@ -61,6 +92,14 @@
           "named": true
         },
         {
+          "type": "group_bracket",
+          "named": true
+        },
+        {
+          "type": "guard_operator",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -90,6 +129,10 @@
         },
         {
           "type": "raw_string",
+          "named": true
+        },
+        {
+          "type": "row_access",
           "named": true
         },
         {
@@ -143,7 +186,15 @@
     "fields": {}
   },
   {
+    "type": ".",
+    "named": false
+  },
+  {
     "type": ":",
+    "named": false
+  },
+  {
+    "type": "A",
     "named": false
   },
   {
@@ -176,6 +227,14 @@
   },
   {
     "type": "X",
+    "named": false
+  },
+  {
+    "type": "[",
+    "named": false
+  },
+  {
+    "type": "]",
     "named": false
   },
   {
@@ -228,6 +287,11 @@
     "named": true
   },
   {
+    "type": "doc_comment",
+    "named": true,
+    "extra": true
+  },
+  {
     "type": "env",
     "named": false
   },
@@ -241,6 +305,10 @@
   },
   {
     "type": "ffi_directive",
+    "named": true
+  },
+  {
+    "type": "field_name",
     "named": true
   },
   {
@@ -260,8 +328,16 @@
     "named": false
   },
   {
+    "type": "ge",
+    "named": false
+  },
+  {
     "type": "gt",
     "named": false
+  },
+  {
+    "type": "guard_operator",
+    "named": true
   },
   {
     "type": "handle",
@@ -312,6 +388,10 @@
     "named": false
   },
   {
+    "type": "le",
+    "named": false
+  },
+  {
     "type": "lt",
     "named": false
   },
@@ -334,6 +414,10 @@
   {
     "type": "money_operator",
     "named": true
+  },
+  {
+    "type": "ne",
+    "named": false
   },
   {
     "type": "oe",

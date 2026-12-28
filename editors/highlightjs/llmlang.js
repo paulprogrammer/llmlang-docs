@@ -5,12 +5,12 @@ License: CC0 1.0 Universal
 */
 
 export default function llmlang(hljs) {
-  const UPPER_KEYWORDS = "N G S M X L I R";
+  const UPPER_KEYWORDS = "N G S A M X L I R";
   const CONCURRENCY_KEYWORDS =
     "par fan pmap chan csend csend_to crecv crecv_to cclose";
   const CONTROL_KEYWORDS = "match map flt jn rt";
   const BUILTINS =
-    "http srv hdr env fo jp jpo jpa ju oe sl sc ss sf sr sp tn tns tz tg ts str gt lt xor";
+    "http srv hdr env fo jp jpo jpa ju oe sl sc ss sf sr sp tn tns tz tg ts str gt lt ge le ne xor";
   const TYPES = "int money f64 bool str bytes json handle fn";
 
   return {
@@ -23,6 +23,12 @@ export default function llmlang(hljs) {
       type: TYPES,
     },
     contains: [
+      {
+        scope: "comment",
+        begin: /\/\/\//,
+        end: /$/,
+        contains: [{ scope: "doctag", match: /^\/\/\// }],
+      },
       hljs.C_LINE_COMMENT_MODE,
       {
         scope: "string",
@@ -88,7 +94,15 @@ export default function llmlang(hljs) {
       },
       {
         scope: "operator",
-        match: /(?:^|\s)[+\-*/%=<&|?!^`.():#](?=\s|$)/,
+        match: /(?:^|\s)(?:\?!|[+\-*/%=<&|?!^`.():#])(?=\s|$)/,
+      },
+      {
+        scope: "property",
+        match: /(?<=[A-Za-z0-9_]\.)[A-Za-z_][A-Za-z0-9_]*/,
+      },
+      {
+        scope: "punctuation",
+        match: /[\[\]]/,
       },
     ],
   };

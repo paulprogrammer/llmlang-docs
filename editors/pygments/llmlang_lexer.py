@@ -1,4 +1,4 @@
-"""Pygments lexer for llmlang v2.0 (.llm, .llmi).
+"""Pygments lexer for llmlang v2.1 (.llm, .llmi).
 
 License: CC0 1.0 Universal
 """
@@ -27,6 +27,7 @@ class LlmLangLexer(RegexLexer):
     tokens = {
         "root": [
             (r"\s+", Text.Whitespace),
+            (r"///[^\n]*", String.Doc),
             (r"//[^\n]*", Comment.Single),
             (r'"""[\s\S]*?"""', String.Double),
             (r'"(?:\\[ntr\\"]|[^"\\])*"', String.Double),
@@ -44,6 +45,10 @@ class LlmLangLexer(RegexLexer):
                 r"([A-Za-z_][A-Za-z0-9_]*)(:)((?:chan:)?(?:int|money|f64|bool|str|bytes|json|handle|fn|[A-Z][A-Za-z0-9_]*))\b",
                 bygroups(Name.Variable, Punctuation, Keyword.Type),
             ),
+            (
+                r"([A-Za-z_][A-Za-z0-9_]*)(\.)([A-Za-z_][A-Za-z0-9_]*)",
+                bygroups(Name.Variable, Punctuation, Name.Attribute),
+            ),
             (r"💰\s*-?[0-9]+(?:\.[0-9]+)?", Number.Float),
             (r"💰\s*(?:str\b|[+\-*/])", Operator),
             (r"-?[0-9]+\.[0-9]+\b", Number.Float),
@@ -54,7 +59,7 @@ class LlmLangLexer(RegexLexer):
             ),
             (r"\^[0-9]+\b", Name.Variable.Magic),
             (
-                words(("N", "G", "S", "M", "X", "L", "I", "R"), suffix=r"\b"),
+                words(("N", "G", "S", "A", "M", "X", "L", "I", "R"), suffix=r"\b"),
                 Keyword,
             ),
             (
@@ -110,6 +115,9 @@ class LlmLangLexer(RegexLexer):
                         "str",
                         "gt",
                         "lt",
+                        "ge",
+                        "le",
+                        "ne",
                         "xor",
                     ),
                     suffix=r"\b",
@@ -124,7 +132,9 @@ class LlmLangLexer(RegexLexer):
                 Keyword.Type,
             ),
             (r"[>$~](?=\s)", Operator),
+            (r"\?!", Operator),
             (r"[+\-*/%=<&|?!^`.():#]", Operator),
+            (r"[\[\]]", Punctuation),
             (r"[A-Z][A-Za-z0-9_]+", Name.Class),
             (r"[a-z_][A-Za-z0-9_]*", Name.Variable),
         ]

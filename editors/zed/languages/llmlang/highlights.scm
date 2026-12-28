@@ -1,6 +1,7 @@
 ; Zed highlight queries for llmlang (.llm, .llmi)
 
 (comment) @comment
+(doc_comment) @comment.doc
 
 (raw_string) @string
 (string) @string
@@ -29,6 +30,12 @@
 (apply_operator) @function
 (debruijn_index) @variable.special
 (ownership_operator) @operator
+(guard_operator) @operator
 (prefix_operator) @operator
+(group_bracket) @punctuation.bracket
+
+(row_access
+  object: (identifier) @variable
+  field: (field_name) @property)
 
 (identifier) @variable

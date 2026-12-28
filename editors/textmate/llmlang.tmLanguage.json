@@ -9,6 +9,7 @@
     { "include": "#llmi_directives" },
     { "include": "#metadata" },
     { "include": "#declarations" },
+    { "include": "#row_access" },
     { "include": "#money" },
     { "include": "#numbers" },
     { "include": "#apply" },
@@ -17,11 +18,16 @@
     { "include": "#keywords_lower" },
     { "include": "#types" },
     { "include": "#ownership" },
-    { "include": "#operators" }
+    { "include": "#operators" },
+    { "include": "#grouping" }
   ],
   "repository": {
     "comments": {
       "patterns": [
+        {
+          "name": "comment.line.documentation.llmlang",
+          "match": "///.*$"
+        },
         {
           "name": "comment.line.double-slash.llmlang",
           "match": "//.*$"
@@ -99,6 +105,26 @@
         }
       ]
     },
+    "row_access": {
+      "patterns": [
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)(\\.)([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "variable.other.llmlang" },
+            "2": { "name": "punctuation.accessor.llmlang" },
+            "3": { "name": "variable.other.member.llmlang" }
+          }
+        }
+      ]
+    },
+    "grouping": {
+      "patterns": [
+        {
+          "name": "punctuation.section.group.llmlang",
+          "match": "[\\[\\]]"
+        }
+      ]
+    },
     "money": {
       "patterns": [
         {
@@ -146,7 +172,7 @@
       "patterns": [
         {
           "name": "keyword.control.llmlang",
-          "match": "\\b[NGSMXLIR]\\b"
+          "match": "\\b[NGSAMXLIR]\\b"
         }
       ]
     },
@@ -162,7 +188,7 @@
         },
         {
           "name": "support.function.builtin.llmlang",
-          "match": "\\b(?:tn[+-]|http|srv|hdr|env|fo|jpo|jpa|jp|ju|oe|sl|sc|ss|sf|sr|sp|tns|tn|tz|tg|ts|str|gt|lt|xor)\\b"
+          "match": "\\b(?:tn[+-]|http|srv|hdr|env|fo|jpo|jpa|jp|ju|oe|sl|sc|ss|sf|sr|sp|tns|tn|tz|tg|ts|str|gt|lt|ge|le|ne|xor)\\b"
         }
       ]
     },
@@ -186,7 +212,7 @@
       "patterns": [
         {
           "name": "keyword.operator.llmlang",
-          "match": "(?:^|\\s)(?:[+\\-*/%=<&|?!^`.():#])(?=\\s|$)"
+          "match": "(?:^|\\s)(?:\\?!|[+\\-*/%=<&|?!^`.():#])(?=\\s|$)"
         }
       ]
     }
