@@ -54,3 +54,6 @@ build/
 *.jar
 *.war
 *.ear
+
+# Zed checks the grammar out here when building the dev extension
+editors/zed/grammars/llmlang/
