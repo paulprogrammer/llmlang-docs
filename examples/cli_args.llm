@@ -1,0 +1,33 @@
+// Prompt: Write an llmlang command-line program that accepts -v/--verbose, -p/--port <n> (default 8080), and one or more positional files, printing usage and exiting 2 on an unknown option, a missing option argument, or no files.
+// cli_args.llm
+// Declarative option parsing with I args
+
+I io stdout stderr
+I args parser add_opt parse has get_opt_or pos_count pos
+I err msg
+
+// Prompt: Print the reason and a usage line to stderr, then return exit code 2.
+: usage:int why:str
+    . ) stderr sc "error: " sc why "\n"
+    . ) stderr "usage: cli_args [-v] [-p PORT] FILE...\n"
+    2
+
+// Prompt: Print each positional argument from index i up to n on its own line, returning 0.
+: print_files:int p:handle i:int n:int
+    . ?! ge i n R 0
+    . ) stdout sc "file: " sc pos p i "\n"
+    print_files p + i 1 n
+
+// Prompt: Declare the options, parse argv, and print the resolved settings, returning 0 on success or 2 on bad usage.
+: main:int
+    L p parser ""
+    . add_opt p "v" "verbose" 0
+    . add_opt p "p" "port" 1
+    . ?! = parse p 0
+        R usage msg
+    L n pos_count p
+    . ?! = n 0
+        R usage "at least one FILE is required"
+    . ) stdout sc "port: " sc get_opt_or p "port" "8080" "\n"
+    . ) stdout ? has p "verbose" "verbose: on\n" "verbose: off\n"
+    print_files p 0 n

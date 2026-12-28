@@ -151,7 +151,7 @@ I err code
 // Prompt: Start the httpbin HTTP router on the resolved port and return 0 when the server stops.
 : main:int
     L port @0 resolve_port
-    rt > port 10
+    . rt > port 10
         "GET" "/livez" h_livez
         "GET" "/readyz" h_readyz
         "GET" "/get" h_get

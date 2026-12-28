@@ -78,7 +78,7 @@ M "guard" "role:approver"
 // Prompt: Start the guard-protected HTTP server on the resolved port and return 0 when the server stops.
 : main:int
     L port @0 resolve_port
-    rt > port 3
+    . rt > port 3
         "GET" "/readyz" h_readyz
         "GET" "/me" h_me
         "POST" "/expenses/:id/approve" h_approve

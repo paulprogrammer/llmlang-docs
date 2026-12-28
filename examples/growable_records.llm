@@ -1,0 +1,31 @@
+// Prompt: Write an llmlang program that appends invoice lines to a growable shape, keeps running totals in a one-row record shape, and prints both as JSON.
+// growable_records.llm
+// Growable shapes (A) and row-0 record access (x.f)
+
+I io stdout
+
+# Line sku:str qty:int amount:money
+# Totals lines:int total:money
+
+/// Appends one line and updates the totals; returns the new row index.
+: add_line:int rows:Line t:Totals sku:str qty:int unit:money
+    L i A rows
+    // money is scaled by 10000, so * qty 10000 converts a whole count to money
+    L amount 💰* unit * qty 10000
+    . S rows sku i sku
+    . S rows qty i qty
+    . S rows amount i amount
+    . S t.lines + t.lines 1
+    . S t.total 💰+ t.total amount
+    $ i
+
+// Prompt: Append three lines to an empty shape and print the rows and totals as JSON, returning 0.
+: main:int
+    L rows N Line 0
+    L t N Totals 1
+    . add_line rows t "bolt" 100 💰0.12
+    . add_line rows t "gear" 2 💰18.50
+    . add_line rows t "belt" 1 💰7.25
+    . ) stdout sc jpa rows "\n"
+    . ) stdout sc jpo t 0 "\n"
+    0

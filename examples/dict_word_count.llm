@@ -1,0 +1,27 @@
+// Prompt: Write an llmlang program that counts space-separated words with a keyed map and prints each word and its count in first-seen order.
+// dict_word_count.llm
+// Keyed counting with I dict
+
+I io stdout
+I dict new len key_at get_int get_int_or set_int
+
+// Prompt: Count each non-empty space-separated word of text into d starting at field idx, for total fields.
+: count_words:int d:handle text:str idx:int total:int
+    . ?! ge idx total R 0
+    L word sp text " " idx
+    . ?! ne word ""
+        set_int d word + 1 get_int_or d word 0
+    count_words d text + idx 1 total
+
+// Prompt: Print "word: count" for each key in insertion order from index i, returning 0.
+: print_counts:int d:handle i:int
+    . ?! ge i len d R 0
+    L word key_at d i
+    . ) stdout sc word sc ": " sc str get_int d word "\n"
+    print_counts d + i 1
+
+// Prompt: Count the words of a fixed 9-word sentence and print the totals, returning 0.
+: main:int
+    L d new
+    . count_words d "the cat and the dog and the other cat" 0 9
+    print_counts d 0

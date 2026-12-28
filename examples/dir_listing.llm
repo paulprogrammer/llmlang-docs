@@ -1,0 +1,23 @@
+// Prompt: Write an llmlang program that lists the entries of the directory given as the first argument (default ".") with type, size, and path, exiting 1 with the runtime error message when the directory cannot be opened.
+// dir_listing.llm
+// Streaming directory cursor with I io and explicit error checks
+
+I io stdout stderr dir_open dir_next entry_type entry_size entry_path
+I args count get
+I err code msg
+
+// Prompt: Print every remaining entry of the open directory cursor, returning 0 at the end or 1 if reading fails partway.
+: list:int d:handle
+    . ?! = dir_next d 0
+        R ? = code 0 0 1
+    . ) stdout sc entry_type d sc "\t" sc str entry_size d sc "\t" sc entry_path d "\n"
+    list d
+
+// Prompt: Open the requested directory and list it, returning 1 if it cannot be opened.
+: main:int
+    L path ? gt count 1 get 1 "."
+    L d dir_open path
+    L why msg
+    . ?! = d 0
+        . ) stderr sc why "\n" R 1
+    list d
