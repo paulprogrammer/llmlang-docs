@@ -2,7 +2,7 @@
 
 ## 0. Installing from a Release Tarball (No Rust Toolchain)
 
-Prebuilt release tarballs (`llmlang-<platform>.tar.gz`) bundle the compiler (`llmlang`), standalone MCP server (`llm-mcp`), driver (`llm-clang`), prebuilt static runtime/component archives (`runtime/libllm_rt.a`, `runtime/libllm_components.a`), and component interfaces (`lib/`). Unpacking the archive gives a ready-to-link toolchain without installing Rust or Cargo:
+Prebuilt release tarballs (`llmlang-<platform>.tar.gz`) bundle the compiler (`llmlang`), standalone MCP server (`llm-mcp`), driver (`llm-clang`), prebuilt static runtime/component archives (`runtime/libllm_rt.a`, `runtime/libllm_components.a`), component interfaces (`lib/`), and plain-text copies of the language spec for agent prompts (`spec/`). Unpacking the archive gives a ready-to-link toolchain without installing Rust or Cargo:
 
 ```bash
 tar -xzf llmlang-<platform>.tar.gz -C /opt/llmlang

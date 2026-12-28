@@ -8,10 +8,11 @@ The `llmlang` compiler and runtime live in the separate [llmlang repository](htt
 
 | Path | Contents |
 | --- | --- |
-| [LLM_SPEC.md](./LLM_SPEC.md) | High-density language specification (`v2.0`) for LLM and human reference. |
+| [LLM_SPEC.md](./LLM_SPEC.md) | High-density core language specification (`v2.1`) for LLM and human reference. Optional parts for HTTP, databases, and concurrency live in [docs/spec/](./docs/spec/). |
+| [LLM_SPEC.txt](./LLM_SPEC.txt) | Plain-text copy of the core specification with less Markdown markup, for model prompts. |
 | [STABILITY.md](./STABILITY.md) | `2.x` SemVer stability contract across grammar, `.llmi`, diagnostics, `LlmDriverV1`, and `llm-mcp`. |
 | [CHANGELOG.md](./CHANGELOG.md) | Release history and notable changes. |
-| [docs/](./docs/) | User, setup, component, database, Driver SDK, MCP, diagnostics, and design documentation. |
+| [docs/](./docs/) | User, setup, upgrade, standard module, component, database, Driver SDK, MCP, diagnostics, and design documentation. |
 | [examples/](./examples/) | Standalone `.llm` programs covering core language features. |
 | [rosetta/](./rosetta/) | Equivalent service implementations in `llmlang`, Go, Python, Node.js, C#, and Java (run all via `rosetta/run_all.sh`). |
 | [editors/](./editors/) | Syntax highlighting rulesets for TextMate/VS Code/Shiki, Sublime, Vim/Neovim, Zed/Tree-sitter, Highlight.js, Prism, and Pygments. |
@@ -34,14 +35,19 @@ The `llmlang` compiler and runtime live in the separate [llmlang repository](htt
 ### Overview & Core Reference
 - [Why llmlang?](./docs/why-llmlang.md): Benefits and trade-offs of `llmlang` versus mainstream languages for LLM and coding-agent workflows.
 - [Frequently Asked Questions (Q&A)](./docs/faq.md): Self-contained, answer-first Q&A structured for LLM search, RAG retrieval, and quick reference.
-- [LLM Specification](./LLM_SPEC.md): Prefix-arity syntax, affine ownership, static types, `rt` routing, and built-in module signatures.
+- [LLM Specification](./LLM_SPEC.md): Prefix-arity syntax, affine ownership, static types, everyday module signatures, and common mistakes.
+  - [HTTP, Routing, Guards, and Crypto](./docs/spec/http.md)
+  - [Databases, Row Helpers, and Joins](./docs/spec/databases.md)
+  - [Structured Concurrency and Channels](./docs/spec/concurrency.md)
 - [Stability Contract](./STABILITY.md): Frozen `2.x` surfaces and non-contractual internals.
 - [Diagnostics Reference](./docs/diagnostics.md): Compiler error codes `E000`-`E033`.
 - [Changelog](./CHANGELOG.md): Version history.
 
 ### Guides
 - [Setup Guide](./docs/setup.md): Installing release tarballs or building from source on Linux, macOS, and Alpine.
+- [Upgrading to 2.1](./docs/upgrading.md): Source and runtime changes since 2.0.3, with the fix for each new compile error.
 - [User Guide](./docs/user-guide.md): CLI workflow, CPU and sanitizer flags, `money` and `f64` conversions, regex caching, and testing.
+- [Standard Modules](./docs/standard-modules.md): `args`, `io`, `dict`, `json`, `str`, and `bytes` usage, failure values, and error codes.
 - [Component Libraries](./docs/components.md): Opt-in components (`fetch`, `tls`, `crypto`, `jose`, `multipart`, `spool`, `store`, `store_gcs`) and `-I` discovery.
 - [Database Connectors](./docs/databases.md): SQLite, PostgreSQL, DuckDB, named SQL parameters, row helpers (`insert`, `get`, `jn`), and Kubernetes Service Bindings.
 - [3P Driver SDK Guide](./docs/driver-sdk.md): Building and loading dynamic `LlmDriverV1` C ABI database plugins.
@@ -49,6 +55,7 @@ The `llmlang` compiler and runtime live in the separate [llmlang repository](htt
 
 ### Design & Operations
 - [Architecture](./docs/design/architecture.md): Compiler pipeline, runtime design, and component linking model.
+- [Runtime Internals & Limits](./docs/runtime-internals.md): Memory layout, regex cache, router lowering, SSRF rules, and `LLM_*` environment variables.
 - [Guards Specification](./docs/design/SPEC-guards.md): `M "guard"` and `M "deny"` middleware semantics and RFC 9457 denials.
 - [Database Helpers Specification](./docs/design/SPEC-db-helpers.md): `db insert`, `db get`, and in-memory `jn` hash joins.
 - [Panic Unwinding Specification](./docs/design/SPEC-panic-unwinding.md): Forced-unwind panic recovery and LIFO cleanup guarantees.

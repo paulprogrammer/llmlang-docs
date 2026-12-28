@@ -8,14 +8,14 @@ Mainstream programming languages were designed for human eyes, human keyboards, 
 
 In conventional languages, a large share of every file is ceremony: import blocks, curly braces, semicolons, operator precedence parentheses, visibility modifiers, DTO boilerplate, and framework wiring. Every extra token costs money, increases latency, and crowds domain requirements out of the context window.
 
-`llmlang` uses a prefix-arity AST (`+ 1 2`, `@2 fn a b`) with single-character operators and short keywords. There are no semicolons, no brace matching bugs, and no precedence ambiguity. An HTTP router with dynamic path parameters, typed handlers, and a 404 fallback takes roughly a dozen lines. The entire language specification ([LLM_SPEC.md](../LLM_SPEC.md)) fits comfortably inside a single prompt, leaving the rest of the context window for schemas, business rules, and tests.
+`llmlang` uses a prefix-arity AST (`+ 1 2`, `add 10 20`) with single-character operators and short keywords. There are no semicolons, no brace matching bugs, and no precedence ambiguity. An HTTP router with dynamic path parameters, typed handlers, and a 404 fallback takes roughly a dozen lines. The core language specification ([LLM_SPEC.md](../LLM_SPEC.md)) fits inside a single prompt, with HTTP, database, and concurrency rules in [separate parts](./spec/) loaded only when needed, leaving the rest of the context window for schemas, business rules, and tests.
 
 ## 2. Fewer Degrees of Freedom Mean Fewer Hallucinations
 
 Most mainstream ecosystems offer too many ways to solve the same problem. A Python or Node.js service can choose from a dozen web frameworks, five ORM layers, three validation libraries, and multiple async models. Agents frequently mix incompatible idioms across files or hallucinate method signatures from older major versions in their training data.
 
 `llmlang` constrains the design space on purpose:
-- **One canonical syntax**: Exact-word uppercase keywords (`N`, `G`, `S`, `M`, `X`, `L`, `I`, `R`) and explicit arity calls (`@N`) eliminate syntactic drift.
+- **One canonical syntax**: Exact-word uppercase keywords (`N`, `G`, `S`, `A`, `M`, `X`, `L`, `I`, `R`) and fixed-arity prefix calls leave little room for stylistic drift. Version 2.1 relaxed this slightly: `@N`, `$`, and `[ ]` are now optional in many positions, so the same call can be written more than one way.
 - **Mandatory static types everywhere**: Every shape field, function parameter, and return value carries an explicit type (`int`, `money`, `f64`, `bool`, `str`, `bytes`, `json`, `handle`, `<Shape>`, or `chan:<T>`).
 - **Explicit module contracts (`.llmi`)**: Cross-module calls resolve against structural interface files (`: fn arity -> ret p1:type ...`), catching signature mismatches at compile time (`E024`) instead of failing in production.
 - **Built-in service primitives**: HTTP routing (`rt`), auth middleware (`M "guard"` / `M "deny"` with RFC 9457 denials), named SQL parameters (`:name`), and OpenTelemetry spans (`M "otel" "span"`) are part of the language and standard runtime rather than a rotating cast of third-party packages.

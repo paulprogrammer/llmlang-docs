@@ -5,7 +5,7 @@ Direct, self-contained answers to common technical questions about `llmlang`, it
 ## Overview & Positioning
 
 ### What is llmlang?
-`llmlang` is a statically typed, compiled programming language designed for LLMs and coding agents to generate and maintain native backend services. `llmlang` uses a compact prefix-arity AST (`+ 1 2`, `@2 fn a b`) and compiles directly to native machine code through LLVM 22, delivering deterministic memory safety, Struct-of-Arrays (SoA) data layouts, and nonblocking coroutine I/O without garbage collection. See [LLM_SPEC.md](../LLM_SPEC.md) for the complete specification.
+`llmlang` is a statically typed, compiled programming language designed for LLMs and coding agents to generate and maintain native backend services. `llmlang` uses a compact prefix-arity AST (`+ 1 2`, `add 10 20`) and compiles directly to native machine code through LLVM 22, delivering deterministic memory safety, Struct-of-Arrays (SoA) data layouts, and nonblocking coroutine I/O without garbage collection. See [LLM_SPEC.md](../LLM_SPEC.md) for the core specification.
 
 ### Why use llmlang instead of Python, Go, Node.js, C#, Java, or Rust when generating code with an LLM?
 `llmlang` reduces token burn, narrows syntactic degrees of freedom, and eliminates common agent failure modes compared to mainstream languages. Prefix-arity syntax removes braces, semicolons, and precedence ambiguity; mandatory static types and `.llmi` module interfaces prevent hallucinated signatures; affine ownership (`>` move, `$` borrow) avoids both garbage-collection pauses and Rust lifetime-annotation battles; and `llm-mcp` provides AST-level pre-validated patching. See [docs/why-llmlang.md](./why-llmlang.md) for the full comparison.
@@ -48,7 +48,13 @@ Backend financial math should never rely on IEEE 754 `f64` floats or hope a codi
 - `.o` / `.ll`: Native object files (`-c` / `-o`) and textual LLVM IR (`-S` / `--emit-ir`).
 
 ### How does llmlang syntax work?
-`llmlang` uses a prefix-arity AST where operators precede their operands and function calls declare explicit arity (`@0 fn`, `@2 add 10 20`). Exact-word uppercase keywords (`N`, `G`, `S`, `M`, `X`, `L`, `I`, `R`) define shapes, bindings, exports, imports, metadata, and early returns, while `match` handles multi-way dispatch and `//` marks line comments. There are no semicolons, braces, or operator precedence tables.
+`llmlang` uses a prefix-arity AST where operators precede their operands and function calls take a fixed number of arguments (`add 10 20`, or `@2 add 10 20` to have the count checked at the call site). Exact-word uppercase keywords (`N`, `G`, `S`, `A`, `M`, `X`, `L`, `I`, `R`) allocate, read, write, and append to shapes and define bindings, exports, imports, metadata, and early returns, while `match` handles multi-way dispatch and `//` marks line comments. There are no semicolons, braces, or operator precedence tables; optional `[ expr ]` grouping marks where a nested expression ends.
+
+### How do I grow a collection or look up values by key in llmlang?
+Use a growable shape for rows and `I dict` for keyed lookup. `N Row 0` allocates an empty shape, and `A rows` appends one zero-initialized row and returns its index in amortized constant time. `I dict` is an insertion-ordered hash map from `str` keys to `int`, `money`, `f64`, `str`, or `bytes` values. See [standard-modules.md](./standard-modules.md).
+
+### Can llmlang build command-line tools?
+Yes. `I args` parses `argv` with short and long options, required and optional arguments, and positional arguments, and `I io` provides standard streams, directory listings, and filesystem operations such as `mkdir_all`, `rename`, and `file_size`. See [examples/cli_args.llm](../examples/cli_args.llm).
 
 ### What static types does llmlang support, and how does money differ from f64?
 `llmlang` enforces mandatory static types on every shape field, function parameter, and function return value: `int`, `money`, `f64`, `bool`, `str`, `bytes`, `json`, `handle`, declared Shapes (`<Shape>`), and typed bounded channels (`chan:<T>`). The `money` type is an exact 4-decimal fixed-point integer scaled by `10000` using dedicated operators (`💰+`, `💰-`, `💰*`, `💰/`), kept strictly separate from IEEE 754 `f64` unless converted explicitly with `I num to_money` or `I num to_float`.
@@ -89,8 +95,14 @@ Backend financial math should never rely on IEEE 754 `f64` floats or hope a codi
 ### How do you write and run unit tests in llmlang?
 `llmlang` supports colocated unit tests by tagging test functions with `M "test"` inside `.llm` source files. Run them directly with `llmlang test <file-or-dir>` (with optional `--test-data-dir <dir>` and `--format=json`), or via `llm-mcp`'s `run_symbol_tests` tool, which executes each test in an isolated sandboxed process and maps failures back to the target symbol's AST fingerprint.
 
-### What does the llmlang 2.0 stability contract guarantee?
-The `llmlang` 2.0 stability contract ([STABILITY.md](../STABILITY.md)) guarantees backward compatibility across `2.x` minor and patch releases for the prefix-arity grammar, static type system, structured concurrency (`par`, `fan`, `pmap`, `chan:<T>`), built-in module signatures, `.llmi` interface format, `component.toml` manifest schema, diagnostic codes `E000`-`E033`, the `LlmDriverV1` C ABI, and the eight frozen `llm-mcp` JSON-RPC 2.0 tool schemas.
+### What does the llmlang 2.x stability contract guarantee?
+The `llmlang` `2.x` stability contract ([STABILITY.md](../STABILITY.md)) guarantees backward compatibility across `2.x` minor and patch releases for the prefix-arity grammar, static type system, structured concurrency (`par`, `fan`, `pmap`, `chan:<T>`), built-in module signatures, `.llmi` interface format, `component.toml` manifest schema, diagnostic codes `E000`-`E033`, the `LlmDriverV1` C ABI, and the eight frozen `llm-mcp` JSON-RPC 2.0 tool schemas.
+
+### Will code written for llmlang 2.0 compile on 2.1?
+Most code compiles unchanged, with exceptions. Version 2.1 reserves `A`, `ge`, `le`, and `ne`, so they can no longer be used as names (`E002`), and it rejects mistakes that 2.0.3 accepted, most often extra tokens after a function body (`E001`). See [upgrading.md](./upgrading.md) for each change and its fix.
+
+### How much of the llmlang specification should go in an agent's prompt?
+Start with the core file, [LLM_SPEC.txt](../LLM_SPEC.txt), and add the HTTP, database, or concurrency part from [docs/spec/](./spec/) only when the task needs it. An agent connected to `llm-mcp` can read the same files as `llm://spec`, `llm://spec/http`, `llm://spec/databases`, and `llm://spec/concurrency`.
 
 ### What is the llmlang Rosetta dataset?
 The `llmlang` Rosetta dataset ([rosetta/README.md](../rosetta/README.md)) is a CC0-licensed corpus of complete, runnable example services implemented equivalently in six languages: `llmlang`, Go, Python, Node.js, C#, and Java. Every service shares a single behavioral contract and test vector suite under `spec/` so engineers and benchmarks can compare token count, binary size, code structure, and runtime behavior directly across languages.
